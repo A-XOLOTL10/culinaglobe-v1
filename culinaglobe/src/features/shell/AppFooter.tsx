@@ -1,0 +1,76 @@
+import Link from 'next/link';
+import { ChefHat } from 'lucide-react';
+import { SITE } from '@/config/site';
+import type { Cuisine } from '@/lib/data/types';
+
+export function AppFooter({ cuisines }: { cuisines: Cuisine[] }) {
+  return (
+    <footer className="border-line bg-surface/40 relative z-[1] mt-16 border-t">
+      <div className="mx-auto grid max-w-[1400px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <span className="flex items-center gap-2.5">
+            <span className="bg-accent text-text-on-accent grid h-9 w-9 place-items-center rounded-[--radius-sm]">
+              <ChefHat size={18} strokeWidth={2.2} aria-hidden />
+            </span>
+            <span className="display-italic text-[19px] leading-none">
+              Culina<span className="text-accent">Globe</span>
+            </span>
+          </span>
+          <p className="text-text-muted mt-4 max-w-sm text-[13.5px] leading-relaxed">
+            {SITE.tagline} Recipes are written here, scaled with real units, and turned into one
+            shopping list. No accounts yet — everything you save stays on your device.
+          </p>
+        </div>
+
+        <nav aria-labelledby="footer-kitchens">
+          <h2 id="footer-kitchens" className="eyebrow text-text-dim">
+            Kitchens
+          </h2>
+          <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2">
+            {cuisines.map((cuisine) => (
+              <li key={cuisine.slug}>
+                <Link
+                  href={`/cuisines/${cuisine.slug}`}
+                  className="text-text-muted hover:text-accent text-[13.5px] transition-colors"
+                >
+                  {cuisine.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav aria-labelledby="footer-site">
+          <h2 id="footer-site" className="eyebrow text-text-dim">
+            The app
+          </h2>
+          <ul className="mt-3 space-y-2">
+            {[
+              ['/recipes', 'All recipes'],
+              ['/search', 'Search'],
+              ['/saved', 'Saved recipes'],
+              ['/shopping-list', 'Shopping list'],
+              ['/ai', 'AI Studio (coming)'],
+            ].map(([href, label]) => (
+              <li key={href}>
+                <Link
+                  href={href!}
+                  className="text-text-muted hover:text-accent text-[13.5px] transition-colors"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+
+      <div className="border-line mx-auto max-w-[1400px] border-t px-4 py-6 sm:px-6">
+        <p className="meta text-text-dim text-[11px]">
+          Recipe text is written for CulinaGlobe. Allergen information is derived from ingredient
+          lists and is never a safety guarantee — always check your own packaging.
+        </p>
+      </div>
+    </footer>
+  );
+}
