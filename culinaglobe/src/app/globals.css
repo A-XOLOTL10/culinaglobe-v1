@@ -129,7 +129,22 @@
   html {
     color-scheme: dark;
     -webkit-text-size-adjust: 100%;
+    /* Smooth for in-page anchors only: layout.tsx sets data-scroll-behavior so
+       Next.js switches it off during route changes (otherwise every navigation
+       animates a long scroll back to the top). */
     scroll-behavior: smooth;
+    /* The sticky header is 68px tall. Anchor jumps and focus scrolling stop
+       below it instead of hiding the target underneath. */
+    scroll-padding-top: 84px;
+    /* Always reserve the scrollbar's width, so the page does not jump
+       sideways when a modal locks scrolling and the scrollbar disappears. */
+    scrollbar-gutter: stable;
+  }
+
+  /* While a modal is open the page behind must not scroll. CSS-only, so it
+     cannot get stuck "locked" if a component unmounts unexpectedly. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   body {

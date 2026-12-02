@@ -1,3 +1,9 @@
+# Packages allowed to run install scripts. Everything else is blocked by
+# default (pnpm 10), which is a supply-chain safeguard.
+onlyBuiltDependencies:
+  - esbuild
+
+# sharp ships prebuilt binaries via @img/*, so its install script is not needed.
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver

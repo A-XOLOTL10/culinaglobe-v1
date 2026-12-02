@@ -1,0 +1,8 @@
+# Always LF in the working tree, on every OS. Without this, Windows checkouts
+# with core.autocrlf=true get CRLF and `pnpm format:check` flags every file.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

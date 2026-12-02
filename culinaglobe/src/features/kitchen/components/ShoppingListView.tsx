@@ -67,7 +67,7 @@ export function ShoppingListView() {
           <button
             type="button"
             onClick={clearList}
-            className="border-line bg-surface-2 text-text-muted hover:border-danger/40 hover:text-danger inline-flex h-10 shrink-0 items-center gap-2 rounded-[--radius-sm] border px-4 text-[13.5px] transition-colors"
+            className="border-line bg-surface-2 text-text-muted hover:border-danger/40 hover:text-danger inline-flex h-10 shrink-0 items-center gap-2 rounded-(--radius-sm) border px-4 text-[13.5px] transition-colors"
           >
             <Trash2 size={15} aria-hidden />
             Clear list
@@ -76,7 +76,7 @@ export function ShoppingListView() {
       </header>
 
       {isDegraded ? (
-        <p className="border-warn/25 text-warn flex items-start gap-2.5 rounded-[--radius-md] border bg-[#2a2109] p-4 text-[13.5px]">
+        <p className="border-warn/25 text-warn flex items-start gap-2.5 rounded-(--radius-md) border bg-[#2a2109] p-4 text-[13.5px]">
           <Info size={16} className="mt-px shrink-0" aria-hidden />
           This browser is blocking local storage, so this list will not survive closing the tab.
         </p>
@@ -85,8 +85,8 @@ export function ShoppingListView() {
       {!isHydrated ? (
         <p className="meta text-text-dim">Loading your list…</p>
       ) : shoppingItems.length === 0 ? (
-        <div className="border-line bg-surface rounded-[--radius-lg] border px-6 py-20 text-center">
-          <span className="bg-surface-2 text-mint mx-auto grid h-14 w-14 place-items-center rounded-[--radius-md]">
+        <div className="border-line bg-surface rounded-(--radius-lg) border px-6 py-20 text-center">
+          <span className="bg-surface-2 text-mint mx-auto grid h-14 w-14 place-items-center rounded-(--radius-md)">
             <ShoppingBag size={24} aria-hidden />
           </span>
           <h2 className="display-italic mt-5 text-2xl">The list is empty</h2>
@@ -96,7 +96,7 @@ export function ShoppingListView() {
           </p>
           <Link
             href="/recipes"
-            className="bg-accent text-text-on-accent hover:bg-accent-hot mt-6 inline-flex h-11 items-center rounded-[--radius-sm] px-5 text-sm font-medium transition-colors"
+            className="bg-accent text-text-on-accent hover:bg-accent-hot mt-6 inline-flex h-11 items-center rounded-(--radius-sm) px-5 text-sm font-medium transition-colors"
           >
             Pick a recipe
           </Link>
@@ -106,7 +106,7 @@ export function ShoppingListView() {
           {/* Which recipes built this list, and a way to take one back out. */}
           <section
             aria-labelledby="from-heading"
-            className="border-line bg-surface rounded-[--radius-lg] border p-4"
+            className="border-line bg-surface rounded-(--radius-lg) border p-4"
           >
             <h2 id="from-heading" className="eyebrow text-text-dim mb-3">
               Built from
@@ -137,7 +137,7 @@ export function ShoppingListView() {
             <section key={aisle} aria-labelledby={`aisle-${aisle}`}>
               <h2
                 id={`aisle-${aisle}`}
-                className="eyebrow border-line mb-2 border-b pb-2 text-[--color-mint]"
+                className="eyebrow border-line mb-2 border-b pb-2 text-(--color-mint)"
               >
                 {aisleLabel(aisle)}
               </h2>
@@ -151,7 +151,7 @@ export function ShoppingListView() {
                           type="checkbox"
                           checked={item.isChecked}
                           onChange={() => toggleItem(item.id)}
-                          className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-[--color-mint]"
+                          className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-(--color-mint)"
                         />
                         <span className="min-w-0 flex-1">
                           <span
@@ -171,6 +171,11 @@ export function ShoppingListView() {
                           <span className="meta text-text-dim mt-0.5 block text-[11px]">
                             {item.sources.map((s) => s.recipeTitle).join(' · ')}
                           </span>
+                          {item.alternatives?.length ? (
+                            <span className="text-text-dim mt-0.5 block text-[12px]">
+                              Can&rsquo;t find it? Try {item.alternatives.join(' or ')}.
+                            </span>
+                          ) : null}
                         </span>
                         {amount ? (
                           <span
@@ -189,7 +194,7 @@ export function ShoppingListView() {
             </section>
           ))}
 
-          <p className="border-line bg-surface-2 text-text-muted rounded-[--radius-md] border p-4 text-[12.5px] leading-relaxed">
+          <p className="border-line bg-surface-2 text-text-muted rounded-(--radius-md) border p-4 text-[12.5px] leading-relaxed">
             Quantities merge only when two recipes use the same ingredient in the same unit. Where a
             conversion would need a density we do not have, the lines are kept separate rather than
             guessed — an approximated shopping list is worse than an honest one.

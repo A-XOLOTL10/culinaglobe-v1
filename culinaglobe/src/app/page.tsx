@@ -51,14 +51,14 @@ export default async function HomePage() {
         <div className="mt-7 flex flex-wrap gap-3">
           <Link
             href="/cuisines/nigerian"
-            className="bg-accent text-text-on-accent hover:bg-accent-hot inline-flex h-12 items-center gap-2 rounded-[--radius-sm] px-6 text-[15px] font-medium transition-colors"
+            className="bg-accent text-text-on-accent hover:bg-accent-hot inline-flex h-12 items-center gap-2 rounded-(--radius-sm) px-6 text-[15px] font-medium transition-colors"
           >
             Start exploring
             <ArrowRight size={17} aria-hidden />
           </Link>
           <Link
             href="/recipes"
-            className="border-line-strong text-text hover:bg-surface-2 inline-flex h-12 items-center rounded-[--radius-sm] border px-6 text-[15px] font-medium transition-colors"
+            className="border-line-strong text-text hover:bg-surface-2 inline-flex h-12 items-center rounded-(--radius-sm) border px-6 text-[15px] font-medium transition-colors"
           >
             All recipes
           </Link>
@@ -76,8 +76,8 @@ export default async function HomePage() {
       {/* What it does */}
       <section className="mb-12 grid gap-4 sm:grid-cols-3">
         {PROMISES.map(({ icon: Icon, title, body }) => (
-          <div key={title} className="border-line bg-surface rounded-[--radius-lg] border p-5">
-            <span className="bg-accent-soft text-accent grid h-10 w-10 place-items-center rounded-[--radius-sm]">
+          <div key={title} className="border-line bg-surface rounded-(--radius-lg) border p-5">
+            <span className="bg-accent-soft text-accent grid h-10 w-10 place-items-center rounded-(--radius-sm)">
               <Icon size={18} aria-hidden />
             </span>
             <h3 className="mt-4 text-[16px] font-semibold">{title}</h3>

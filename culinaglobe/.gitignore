@@ -7,3 +7,12 @@ build/
 *.tsbuildinfo
 .DS_Store
 .vercel
+
+# AI agent skills (installed with `npx skills add`). The real files live in
+# .agents/skills and every other tool folder (.claude, .windsurf, .roo, …) only
+# holds shortcuts to them with paths from this computer, so none of it belongs
+# in git. skills-lock.json IS committed: it records what to reinstall.
+/.*/skills/
+/.*/*/skills/
+/skills/
+/data/skills/

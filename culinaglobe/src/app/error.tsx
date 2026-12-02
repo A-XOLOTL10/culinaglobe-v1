@@ -22,7 +22,7 @@ export default function GlobalError({
   return (
     <div className="mx-auto grid min-h-[60vh] max-w-xl place-items-center px-4 py-16 text-center">
       <div>
-        <span className="bg-danger-soft text-danger mx-auto grid h-16 w-16 place-items-center rounded-[--radius-md]">
+        <span className="bg-danger-soft text-danger mx-auto grid h-16 w-16 place-items-center rounded-(--radius-md)">
           <AlertTriangle size={28} aria-hidden />
         </span>
         <h1 className="display-italic mt-6 text-[clamp(1.9rem,5vw,2.6rem)] leading-tight">
@@ -38,7 +38,7 @@ export default function GlobalError({
         <button
           type="button"
           onClick={reset}
-          className="bg-accent text-text-on-accent hover:bg-accent-hot mt-7 inline-flex h-12 items-center rounded-[--radius-sm] px-6 text-[15px] font-medium transition-colors"
+          className="bg-accent text-text-on-accent hover:bg-accent-hot mt-7 inline-flex h-12 items-center rounded-(--radius-sm) px-6 text-[15px] font-medium transition-colors"
         >
           Try again
         </button>

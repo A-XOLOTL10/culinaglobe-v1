@@ -19,7 +19,7 @@ export function RecipeCard({ recipe, className }: { recipe: RecipeSummary; class
     <article
       data-cuisine={recipe.cuisine.themeKey}
       className={cn(
-        'card-hover group relative flex flex-col overflow-hidden rounded-[--radius-lg]',
+        'card-hover group relative flex flex-col overflow-hidden rounded-(--radius-lg)',
         'border-line bg-surface border',
         className,
       )}
@@ -73,7 +73,7 @@ export function RecipeCard({ recipe, className }: { recipe: RecipeSummary; class
       </div>
 
       <div className="flex flex-1 flex-col gap-2.5 p-4">
-        <p className="meta text-[--cuisine]">{recipe.subtitle}</p>
+        <p className="meta text-(--cuisine)">{recipe.subtitle}</p>
         <h3 className="display-italic line-clamp-2 text-[19px] leading-snug">
           {/* The whole card is clickable via this overlay link, which keeps the
               save button (an interactive element) out of the anchor. */}
@@ -86,7 +86,7 @@ export function RecipeCard({ recipe, className }: { recipe: RecipeSummary; class
         </p>
 
         <div className="border-line mt-auto flex gap-2 border-t pt-3.5">
-          <span className="bg-accent text-text-on-accent group-hover:bg-accent-hot inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[--radius-sm] text-sm font-medium transition-colors">
+          <span className="bg-accent text-text-on-accent group-hover:bg-accent-hot inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-(--radius-sm) text-sm font-medium transition-colors">
             <BookOpen size={15} aria-hidden />
             View recipe
           </span>

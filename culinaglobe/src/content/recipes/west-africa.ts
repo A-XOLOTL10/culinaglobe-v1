@@ -18,7 +18,7 @@ export const WEST_AFRICA: RecipeSeed[] = [
     minServings: 2,
     maxServings: 16,
     heroImageAlt: 'A wide bowl of deep orange Jollof rice beside golden fried plantain',
-    tags: ['spicy', 'celebration', 'one-pot', 'dairy-free'],
+    tags: ['spicy', 'celebration', 'one-pot'],
     dishGroup: 'jollof-rice',
     publishedAt: '2026-08-01',
     heritage:

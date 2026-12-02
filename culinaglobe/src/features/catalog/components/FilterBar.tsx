@@ -36,7 +36,7 @@ export function FilterBar({
   const difficulties: Difficulty[] = ['easy', 'medium', 'hard'];
 
   return (
-    <div className="border-line bg-surface flex flex-wrap items-center gap-3 rounded-[--radius-lg] border p-3 sm:px-4">
+    <div className="border-line bg-surface flex flex-wrap items-center gap-3 rounded-(--radius-lg) border p-3 sm:px-4">
       <span className="text-text-muted flex items-center gap-2 text-sm">
         <SlidersHorizontal size={15} className="text-accent" aria-hidden />
         Dishes:

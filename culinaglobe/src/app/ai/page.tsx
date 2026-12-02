@@ -33,7 +33,7 @@ export default function AiStudioPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-      <span className="bg-accent-soft text-accent grid h-14 w-14 place-items-center rounded-[--radius-md]">
+      <span className="bg-accent-soft text-accent grid h-14 w-14 place-items-center rounded-(--radius-md)">
         <Sparkles size={24} aria-hidden />
       </span>
 
@@ -49,9 +49,9 @@ export default function AiStudioPage() {
 
       <ul className="mt-9 space-y-4">
         {PLANNED.map(({ icon: Icon, title, body }) => (
-          <li key={title} className="border-line bg-surface rounded-[--radius-lg] border p-5">
+          <li key={title} className="border-line bg-surface rounded-(--radius-lg) border p-5">
             <h2 className="flex items-center gap-3 text-[16px] font-semibold">
-              <span className="bg-surface-2 text-accent grid h-9 w-9 shrink-0 place-items-center rounded-[--radius-sm]">
+              <span className="bg-surface-2 text-accent grid h-9 w-9 shrink-0 place-items-center rounded-(--radius-sm)">
                 <Icon size={17} aria-hidden />
               </span>
               {title}
@@ -61,7 +61,7 @@ export default function AiStudioPage() {
         ))}
       </ul>
 
-      <div className="border-line bg-surface-2 mt-9 rounded-[--radius-lg] border p-5">
+      <div className="border-line bg-surface-2 mt-9 rounded-(--radius-lg) border p-5">
         <h2 className="text-[15px] font-semibold">Why it is not here in V1</h2>
         <p className="text-text-muted mt-2 text-[13.5px] leading-relaxed">
           Recipe text is user-facing content, and content that gets fed back into a model is an
@@ -73,7 +73,7 @@ export default function AiStudioPage() {
 
       <Link
         href="/recipes"
-        className="bg-accent text-text-on-accent hover:bg-accent-hot mt-8 inline-flex h-12 items-center rounded-[--radius-sm] px-6 text-[15px] font-medium transition-colors"
+        className="bg-accent text-text-on-accent hover:bg-accent-hot mt-8 inline-flex h-12 items-center rounded-(--radius-sm) px-6 text-[15px] font-medium transition-colors"
       >
         Browse the recipes that do work
       </Link>

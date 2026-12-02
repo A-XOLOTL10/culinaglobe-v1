@@ -29,7 +29,7 @@ export function SavedView({ catalogue }: { catalogue: RecipeSummary[] }) {
       </header>
 
       {isDegraded ? (
-        <p className="border-warn/25 text-warn flex items-start gap-2.5 rounded-[--radius-md] border bg-[#2a2109] p-4 text-[13.5px]">
+        <p className="border-warn/25 text-warn flex items-start gap-2.5 rounded-(--radius-md) border bg-[#2a2109] p-4 text-[13.5px]">
           <Info size={16} className="mt-px shrink-0" aria-hidden />
           This browser is blocking local storage, so saves will only last until you close the tab.
         </p>
@@ -38,8 +38,8 @@ export function SavedView({ catalogue }: { catalogue: RecipeSummary[] }) {
       {!isHydrated ? (
         <p className="meta text-text-dim">Loading your list…</p>
       ) : saved.length === 0 ? (
-        <div className="border-line bg-surface rounded-[--radius-lg] border px-6 py-20 text-center">
-          <span className="bg-surface-2 text-accent mx-auto grid h-14 w-14 place-items-center rounded-[--radius-md]">
+        <div className="border-line bg-surface rounded-(--radius-lg) border px-6 py-20 text-center">
+          <span className="bg-surface-2 text-accent mx-auto grid h-14 w-14 place-items-center rounded-(--radius-md)">
             <Bookmark size={24} aria-hidden />
           </span>
           <h2 className="display-italic mt-5 text-2xl">Nothing saved yet</h2>
@@ -48,7 +48,7 @@ export function SavedView({ catalogue }: { catalogue: RecipeSummary[] }) {
           </p>
           <Link
             href="/recipes"
-            className="bg-accent text-text-on-accent hover:bg-accent-hot mt-6 inline-flex h-11 items-center rounded-[--radius-sm] px-5 text-sm font-medium transition-colors"
+            className="bg-accent text-text-on-accent hover:bg-accent-hot mt-6 inline-flex h-11 items-center rounded-(--radius-sm) px-5 text-sm font-medium transition-colors"
           >
             Find something to cook
           </Link>

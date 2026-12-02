@@ -165,7 +165,7 @@ export const EUROPE: RecipeSeed[] = [
     minServings: 2,
     maxServings: 10,
     heroImageAlt: 'Crocks of onion soup topped with browned bubbling cheese',
-    tags: ['comfort-food', 'braised', 'vegetarian'],
+    tags: ['comfort-food', 'braised'],
     publishedAt: '2026-08-07',
     heritage:
       'A Parisian late-night dish long associated with the market workers of Les Halles, and the clearest possible demonstration of what patience does to an onion.',

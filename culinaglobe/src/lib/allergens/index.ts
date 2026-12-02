@@ -53,8 +53,7 @@ export function isAllergenKey(value: string): value is AllergenKey {
 export function deriveAllergens(ingredients: readonly RecipeIngredient[]): AllergenKey[] {
   const found = new Set<AllergenKey>();
   for (const line of ingredients) {
-    const key = line.ingredient?.allergenKey;
-    if (key) found.add(key);
+    for (const key of line.ingredient?.allergens ?? []) found.add(key);
   }
   return ALLERGEN_KEYS.filter((k) => found.has(k));
 }

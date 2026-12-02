@@ -21,6 +21,7 @@ import type {
   SearchResults,
   TaxonomyRepository,
 } from '@/lib/data/repositories';
+import { isSlug } from '@/lib/security/slug';
 import { getDataset } from './dataset';
 
 const DEFAULT_PAGE_SIZE = 24;
@@ -34,6 +35,7 @@ const DETAIL_ONLY_KEYS = [
   'pairing',
   'secrets',
   'allergens',
+  'cautions',
   'longDescription',
   'minServings',
   'maxServings',
@@ -102,7 +104,8 @@ class LocalCuisineRepository implements CuisineRepository {
   }
 
   async getBySlug(slug: string): Promise<Result<Cuisine, AppError>> {
-    const found = getDataset().cuisineBySlug.get(slug);
+    // A malformed slug is answered exactly like a missing one — no lookup, no hint.
+    const found = isSlug(slug) ? getDataset().cuisineBySlug.get(slug) : undefined;
     return found ? ok(found) : { ok: false, error: notFound('cuisine', slug) };
   }
 }
@@ -116,7 +119,7 @@ class LocalRecipeRepository implements RecipeRepository {
   }
 
   async getBySlug(slug: string): Promise<Result<RecipeDetail, AppError>> {
-    const found = getDataset().recipeBySlug.get(slug);
+    const found = isSlug(slug) ? getDataset().recipeBySlug.get(slug) : undefined;
     return found ? ok(found) : { ok: false, error: notFound('recipe', slug) };
   }
 
@@ -124,6 +127,7 @@ class LocalRecipeRepository implements RecipeRepository {
     const { recipeBySlug } = getDataset();
     // Input order is preserved on purpose — callers rely on it for "recently saved".
     const found = slugs
+      .filter(isSlug)
       .map((s) => recipeBySlug.get(s))
       .filter((r): r is RecipeDetail => r !== undefined);
     return ok(found.map(toSummary));
@@ -144,7 +148,7 @@ class LocalRecipeRepository implements RecipeRepository {
 
   async siblingsInDishGroup(slug: string): Promise<Result<RecipeSummary[], AppError>> {
     const { recipes, recipeBySlug } = getDataset();
-    const recipe = recipeBySlug.get(slug);
+    const recipe = isSlug(slug) ? recipeBySlug.get(slug) : undefined;
     if (!recipe?.dishGroup) return ok([]);
     return ok(
       recipes.filter((r) => r.dishGroup === recipe.dishGroup && r.slug !== slug).map(toSummary),

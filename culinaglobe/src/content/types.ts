@@ -1,6 +1,8 @@
 import type {
   AllergenKey,
+  AnimalProduct,
   Difficulty,
+  HealthCautionKey,
   IngredientCategory,
   ScalingPolicy,
   TagKind,
@@ -45,8 +47,24 @@ export interface IngredientSeed {
   defaultUnit: UnitCode;
   densityGPerMl?: number;
   gramsPerPiece?: number;
-  allergenKey?: AllergenKey;
+  /** An ingredient can carry several allergens — soy sauce is soy AND wheat. */
+  allergens?: AllergenKey[];
+  cautions?: HealthCautionKey[];
+  /** Only where the category does not already imply it (stocks, sauces). */
+  animalProduct?: AnimalProduct;
+  /** "Can't find it?" — for ingredients that are hard to get outside their home region. */
+  substitutes?: SubstituteSeed[];
   aliases?: string[];
+}
+
+export interface SubstituteSeed {
+  /** A catalogue slug — name and allergens then come from the catalogue. */
+  ingredient?: string;
+  /** A free-text product name, when the substitute is not in the catalogue. */
+  name?: string;
+  note: string;
+  /** Known allergens of a free-text substitute. Omit when unknown. */
+  allergens?: AllergenKey[];
 }
 
 export interface RecipeIngredientSeed {

@@ -10,7 +10,7 @@ const badge = cva(
         neutral: 'bg-surface-2 text-text-muted border border-line',
         solid: 'bg-black/70 text-text backdrop-blur-sm border border-white/10',
         accent: 'bg-accent text-text-on-accent',
-        cuisine: 'bg-[--cuisine] text-[#160a02]',
+        cuisine: 'bg-(--cuisine) text-[#160a02]',
         mint: 'bg-mint-soft text-mint border border-mint/25',
         danger: 'bg-danger-soft text-danger border border-danger/25',
         warn: 'bg-[#2a2109] text-warn border border-warn/25',

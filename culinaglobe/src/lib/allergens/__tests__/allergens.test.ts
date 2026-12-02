@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ALLERGEN_KEYS, ALLERGEN_LABEL, deriveAllergens, formatAllergenList } from '../index';
 import { getRepositories } from '@/lib/data/local/repositories';
-import type { Ingredient, RecipeIngredient } from '@/lib/data/types';
+import type { AllergenKey, RecipeIngredient } from '@/lib/data/types';
 
-function line(allergenKey?: Ingredient['allergenKey'], optional = false): RecipeIngredient {
+function line(allergenKey?: AllergenKey, optional = false): RecipeIngredient {
   return {
     id: `i-${allergenKey ?? 'none'}-${optional}`,
     position: 1,
@@ -19,7 +19,9 @@ function line(allergenKey?: Ingredient['allergenKey'], optional = false): Recipe
       category: 'pantry',
       defaultUnit: 'g',
       isAllergen: allergenKey !== undefined,
-      ...(allergenKey ? { allergenKey } : {}),
+      allergens: allergenKey ? [allergenKey] : [],
+      cautions: [],
+      substitutes: [],
       aliases: [],
     },
   };
@@ -67,6 +69,19 @@ describe('allergen derivation', () => {
         deriveAllergens(result.value.ingredients),
       );
     }
+  });
+
+  it('declares every allergen of a multi-allergen ingredient', () => {
+    const soySauce = line('soy');
+    soySauce.ingredient!.allergens = ['soy', 'gluten'];
+    expect(deriveAllergens([soySauce])).toEqual(['gluten', 'soy']);
+  });
+
+  it('declares gluten for soy sauce in the real catalogue', async () => {
+    const result = await getRepositories().taxonomy.ingredients();
+    if (!result.ok) throw new Error('no ingredients');
+    const soy = result.value.find((i) => i.slug === 'soy-sauce');
+    expect(soy?.allergens).toEqual(expect.arrayContaining(['soy', 'gluten']));
   });
 
   it('formats a human list', () => {

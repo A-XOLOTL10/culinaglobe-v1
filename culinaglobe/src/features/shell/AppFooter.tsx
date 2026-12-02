@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ChefHat } from 'lucide-react';
 import { SITE } from '@/config/site';
+import { LEGAL_DOCS } from '@/content/legal';
 import type { Cuisine } from '@/lib/data/types';
 
 export function AppFooter({ cuisines }: { cuisines: Cuisine[] }) {
@@ -9,7 +10,7 @@ export function AppFooter({ cuisines }: { cuisines: Cuisine[] }) {
       <div className="mx-auto grid max-w-[1400px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <span className="flex items-center gap-2.5">
-            <span className="bg-accent text-text-on-accent grid h-9 w-9 place-items-center rounded-[--radius-sm]">
+            <span className="bg-accent text-text-on-accent grid h-9 w-9 place-items-center rounded-(--radius-sm)">
               <ChefHat size={18} strokeWidth={2.2} aria-hidden />
             </span>
             <span className="display-italic text-[19px] leading-none">
@@ -65,7 +66,19 @@ export function AppFooter({ cuisines }: { cuisines: Cuisine[] }) {
         </nav>
       </div>
 
-      <div className="border-line mx-auto max-w-[1400px] border-t px-4 py-6 sm:px-6">
+      <div className="border-line mx-auto max-w-[1400px] space-y-3 border-t px-4 py-6 sm:px-6">
+        <ul className="flex flex-wrap gap-x-5 gap-y-2">
+          {LEGAL_DOCS.map((doc) => (
+            <li key={doc.slug}>
+              <Link
+                href={`/legal/${doc.slug}`}
+                className="text-text-muted hover:text-accent text-[12.5px] transition-colors"
+              >
+                {doc.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
         <p className="meta text-text-dim text-[11px]">
           Recipe text is written for CulinaGlobe. Allergen information is derived from ingredient
           lists and is never a safety guarantee — always check your own packaging.

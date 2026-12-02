@@ -10,6 +10,9 @@ function ingredient(slug: string, over: Partial<Ingredient> = {}): Ingredient {
     category: 'pantry',
     defaultUnit: 'g',
     isAllergen: false,
+    allergens: [],
+    cautions: [],
+    substitutes: [],
     aliases: [],
     ...over,
   };
@@ -50,6 +53,7 @@ function fixture(): RecipeDetail {
     pairing: '',
     secrets: [],
     allergens: [],
+    cautions: [],
     instructions: [{ id: 's1', stepNumber: 1, body: 'Cook it.' }],
     ingredients: [
       line({ id: 'rice', ingredient: ingredient('rice'), quantity: 600, unit: 'g' }),

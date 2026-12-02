@@ -1,5 +1,9 @@
 name: CI
 
+# GitHub only reads workflows from .github/ at the REPOSITORY root, and the app
+# lives in culinaglobe/. So this file sits at the root and every step runs in
+# the app folder.
+
 on:
   push:
     branches: [main]
@@ -9,6 +13,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    working-directory: culinaglobe
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -16,11 +24,14 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: culinaglobe/package.json
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
+          cache-dependency-path: culinaglobe/pnpm-lock.yaml
 
       - run: pnpm install --frozen-lockfile
 

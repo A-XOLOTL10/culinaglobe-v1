@@ -15,6 +15,9 @@ import {
 } from 'lucide-react';
 import { DishImage } from '@/components/patterns/DishImage';
 import { AllergenNotice } from './AllergenNotice';
+import { HealthNotice } from './HealthNotice';
+import { RecipeVideo } from './RecipeVideo';
+import { SubstitutesPanel } from './SubstitutesPanel';
 import { SaveRecipeButton } from '@/features/kitchen/components/SaveRecipeButton';
 import { useKitchen } from '@/features/kitchen/KitchenProvider';
 import { scaleRecipe } from '@/lib/scaling/scaleRecipe';
@@ -93,6 +96,9 @@ export function RecipeView({
               }),
           isChecked: false,
           aisle: line.ingredient!.category,
+          ...(line.ingredient!.substitutes.length > 0
+            ? { alternatives: line.ingredient!.substitutes.map((s) => s.name).slice(0, 5) }
+            : {}),
           sources: [
             {
               recipeSlug: recipe.slug,
@@ -110,12 +116,12 @@ export function RecipeView({
       {/* Header */}
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="meta text-[--cuisine]">{recipe.subtitle}</p>
+          <p className="meta text-(--cuisine)">{recipe.subtitle}</p>
           <h1 className="display-italic mt-1.5 text-[clamp(1.75rem,4vw,2.6rem)] leading-tight">
             {recipe.title}
           </h1>
           <p className="meta text-text-dim mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <Link href={`/cuisines/${recipe.cuisine.slug}`} className="hover:text-[--cuisine]">
+            <Link href={`/cuisines/${recipe.cuisine.slug}`} className="hover:text-(--cuisine)">
               {recipe.cuisine.name}
             </Link>
             <span aria-hidden>·</span>
@@ -133,7 +139,7 @@ export function RecipeView({
       </header>
 
       {recipe.safetyNotice ? (
-        <div role="alert" className="border-warn/30 rounded-[--radius-md] border bg-[#2a2109] p-4">
+        <div role="alert" className="border-warn/30 rounded-(--radius-md) border bg-[#2a2109] p-4">
           <p className="text-warn flex items-start gap-2 text-sm">
             <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden />
             <span>{recipe.safetyNotice}</span>
@@ -147,7 +153,7 @@ export function RecipeView({
         title={recipe.title}
         cuisineKey={recipe.cuisine.themeKey}
         aspect="16/9"
-        className="border-line max-h-[380px] rounded-[--radius-lg] border"
+        className="border-line max-h-[380px] rounded-(--radius-lg) border"
       />
 
       <p className="text-text-muted max-w-3xl text-[15.5px] leading-relaxed">
@@ -186,7 +192,7 @@ export function RecipeView({
       {tab === 'ingredients' ? (
         <div className="space-y-5">
           {/* Portion scaler */}
-          <div className="border-line bg-surface flex flex-wrap items-center justify-between gap-4 rounded-[--radius-lg] border p-4 sm:px-5">
+          <div className="border-line bg-surface flex flex-wrap items-center justify-between gap-4 rounded-(--radius-lg) border p-4 sm:px-5">
             <div>
               <p className="eyebrow text-text-dim">Portion scaler</p>
               <p className="mt-1 text-[15px]">
@@ -228,7 +234,7 @@ export function RecipeView({
               <button
                 type="button"
                 onClick={addToList}
-                className="bg-mint inline-flex h-12 items-center gap-2 rounded-[--radius-sm] px-5 text-sm font-medium text-[#04140d] transition-all hover:brightness-110"
+                className="bg-mint inline-flex h-12 items-center gap-2 rounded-(--radius-sm) px-5 text-sm font-medium text-[#04140d] transition-all hover:brightness-110"
               >
                 <ShoppingBag size={16} aria-hidden />
                 Add to list
@@ -237,7 +243,7 @@ export function RecipeView({
           </div>
 
           {uniqueWarnings.length > 0 ? (
-            <ul className="border-warn/25 space-y-2 rounded-[--radius-md] border bg-[#221a08] p-4">
+            <ul className="border-warn/25 space-y-2 rounded-(--radius-md) border bg-[#221a08] p-4">
               {uniqueWarnings.map((w, i) => (
                 <li key={`${w.code}-${i}`} className="text-warn flex items-start gap-2 text-[13px]">
                   <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden />
@@ -248,6 +254,7 @@ export function RecipeView({
           ) : null}
 
           <AllergenNotice allergens={recipe.allergens} />
+          <HealthNotice cautions={recipe.cautions} />
 
           {/* Ingredient checklist */}
           <div className="space-y-5">
@@ -273,7 +280,7 @@ export function RecipeView({
                             })
                           }
                           className={cn(
-                            'flex w-full items-center gap-3 rounded-[--radius-sm] border px-3 py-3 text-start transition-colors',
+                            'flex w-full items-center gap-3 rounded-(--radius-sm) border px-3 py-3 text-start transition-colors',
                             isChecked
                               ? 'bg-surface-2 border-transparent opacity-55'
                               : 'border-line bg-surface hover:border-line-strong',
@@ -328,7 +335,7 @@ export function RecipeView({
                             />
                           ) : null}
                           {amount ? (
-                            <span className="meta shrink-0 text-[--cuisine]">{amount}</span>
+                            <span className="meta shrink-0 text-(--cuisine)">{amount}</span>
                           ) : null}
                         </button>
                       </li>
@@ -338,47 +345,55 @@ export function RecipeView({
               </div>
             ))}
           </div>
+
+          <SubstitutesPanel lines={recipe.ingredients} />
         </div>
       ) : null}
 
       {tab === 'method' ? (
-        <ol className="space-y-4">
-          {recipe.instructions.map((step) => (
-            <li key={step.id} className="border-line bg-surface rounded-[--radius-lg] border p-5">
-              <div className="flex items-start gap-4">
-                <span className="bg-accent text-text-on-accent grid h-9 w-9 shrink-0 place-items-center rounded-full font-mono text-sm font-medium">
-                  {step.stepNumber}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="display-italic text-[19px]">{step.title}</h3>
-                    {step.durationMinutes ? (
-                      <span className="meta text-text-dim inline-flex items-center gap-1.5">
-                        <Clock size={12} aria-hidden />
-                        {formatMinutes(step.durationMinutes)}
-                      </span>
+        <div className="space-y-4">
+          <RecipeVideo
+            title={recipe.title}
+            {...(recipe.videoUrl ? { videoUrl: recipe.videoUrl } : {})}
+          />
+          <ol className="space-y-4">
+            {recipe.instructions.map((step) => (
+              <li key={step.id} className="border-line bg-surface rounded-(--radius-lg) border p-5">
+                <div className="flex items-start gap-4">
+                  <span className="bg-accent text-text-on-accent grid h-9 w-9 shrink-0 place-items-center rounded-full font-mono text-sm font-medium">
+                    {step.stepNumber}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="display-italic text-[19px]">{step.title}</h3>
+                      {step.durationMinutes ? (
+                        <span className="meta text-text-dim inline-flex items-center gap-1.5">
+                          <Clock size={12} aria-hidden />
+                          {formatMinutes(step.durationMinutes)}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="text-text-muted mt-2 max-w-[68ch] text-[15px] leading-relaxed">
+                      {step.body}
+                    </p>
+                    {step.tip ? (
+                      <p className="border-accent/20 bg-accent-soft text-text mt-3 flex items-start gap-2 rounded-(--radius-sm) border p-3 text-[13.5px]">
+                        <ChefHat size={15} className="text-accent mt-0.5 shrink-0" aria-hidden />
+                        {step.tip}
+                      </p>
                     ) : null}
                   </div>
-                  <p className="text-text-muted mt-2 max-w-[68ch] text-[15px] leading-relaxed">
-                    {step.body}
-                  </p>
-                  {step.tip ? (
-                    <p className="border-accent/20 bg-accent-soft text-text mt-3 flex items-start gap-2 rounded-[--radius-sm] border p-3 text-[13.5px]">
-                      <ChefHat size={15} className="text-accent mt-0.5 shrink-0" aria-hidden />
-                      {step.tip}
-                    </p>
-                  ) : null}
                 </div>
-              </div>
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+        </div>
       ) : null}
 
       {tab === 'story' ? (
         <div className="space-y-4">
-          <section className="border-line bg-surface rounded-[--radius-lg] border p-5">
-            <h2 className="eyebrow flex items-center gap-2 text-[--cuisine]">
+          <section className="border-line bg-surface rounded-(--radius-lg) border p-5">
+            <h2 className="eyebrow flex items-center gap-2 text-(--cuisine)">
               <BookOpen size={13} aria-hidden />
               Where this dish comes from
             </h2>
@@ -387,7 +402,7 @@ export function RecipeView({
             </p>
           </section>
 
-          <section className="border-line bg-surface rounded-[--radius-lg] border p-5">
+          <section className="border-line bg-surface rounded-(--radius-lg) border p-5">
             <h2 className="eyebrow text-mint flex items-center gap-2">
               <Wine size={13} aria-hidden />
               What to drink with it
@@ -395,7 +410,7 @@ export function RecipeView({
             <p className="text-text-muted mt-3 text-[15px]">{recipe.pairing}</p>
           </section>
 
-          <section className="border-accent/20 bg-accent-soft rounded-[--radius-lg] border p-5">
+          <section className="border-accent/20 bg-accent-soft rounded-(--radius-lg) border p-5">
             <h2 className="eyebrow text-accent flex items-center gap-2">
               <ChefHat size={13} aria-hidden />
               What actually decides whether it works
@@ -423,7 +438,7 @@ export function RecipeView({
                   data-cuisine={s.cuisine.themeKey}
                   className="border-line bg-surface hover:border-line-strong inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors"
                 >
-                  <span className="meta text-[--cuisine]">{s.cuisine.code}</span>
+                  <span className="meta text-(--cuisine)">{s.cuisine.code}</span>
                   {s.title}
                 </Link>
               </li>

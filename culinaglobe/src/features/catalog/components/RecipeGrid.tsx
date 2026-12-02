@@ -12,8 +12,8 @@ export function RecipeGrid({
 }) {
   if (recipes.length === 0) {
     return (
-      <div className="border-line bg-surface rounded-[--radius-lg] border px-6 py-20 text-center">
-        <span className="bg-surface-2 text-accent mx-auto grid h-14 w-14 place-items-center rounded-[--radius-md]">
+      <div className="border-line bg-surface rounded-(--radius-lg) border px-6 py-20 text-center">
+        <span className="bg-surface-2 text-accent mx-auto grid h-14 w-14 place-items-center rounded-(--radius-md)">
           <UtensilsCrossed size={24} aria-hidden />
         </span>
         <h2 className="display-italic mt-5 text-2xl">No dishes match that</h2>
@@ -23,7 +23,7 @@ export function RecipeGrid({
         </p>
         <Link
           href={emptyHref}
-          className="bg-accent text-text-on-accent hover:bg-accent-hot mt-6 inline-flex h-11 items-center rounded-[--radius-sm] px-5 text-sm font-medium transition-colors"
+          className="bg-accent text-text-on-accent hover:bg-accent-hot mt-6 inline-flex h-11 items-center rounded-(--radius-sm) px-5 text-sm font-medium transition-colors"
         >
           Clear filters
         </Link>

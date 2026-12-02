@@ -19,6 +19,10 @@ import { DIMENSION_OF } from '../src/lib/units/table';
 import { isAllergenKey } from '../src/lib/allergens';
 import { getDataset } from '../src/lib/data/local/dataset';
 import { scaleRecipe } from '../src/lib/scaling/scaleRecipe';
+import { isCautionKey } from '../src/lib/health/cautions';
+import { checkDietaryTags } from '../src/lib/dietary';
+import { parseVideoUrl } from '../src/lib/media/video';
+import { MAX_SLUG_LENGTH, SLUG_PATTERN } from '../src/lib/security/slug';
 
 interface Problem {
   level: 'error' | 'warning';
@@ -31,13 +35,13 @@ const error = (where: string, message: string) => problems.push({ level: 'error'
 const warn = (where: string, message: string) =>
   problems.push({ level: 'warning', where, message });
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SCALING_POLICIES = new Set(['linear', 'fixed', 'nonlinear_warn']);
 
 function checkUnique(label: string, slugs: string[]): void {
   const seen = new Set<string>();
   for (const slug of slugs) {
-    if (!SLUG.test(slug)) error(`${label}:${slug}`, 'slug is not lowercase-kebab-case');
+    if (!SLUG_PATTERN.test(slug)) error(`${label}:${slug}`, 'slug is not lowercase-kebab-case');
+    if (slug.length > MAX_SLUG_LENGTH) error(`${label}:${slug}`, 'slug is too long');
     if (seen.has(slug)) error(`${label}:${slug}`, 'duplicate slug');
     seen.add(slug);
   }
@@ -70,12 +74,33 @@ const cuisineSlugs = new Set(CUISINES.map((c) => c.slug));
 const categorySlugs = new Set(CATEGORIES.map((c) => c.slug));
 const tagSlugs = new Set(TAGS.map((t) => t.slug));
 const ingredientSlugs = new Set(INGREDIENTS.map((i) => i.slug));
+const ingredientBySlug = new Map(INGREDIENTS.map((i) => [i.slug, i]));
 
 // An alias that collides with a real slug makes search ambiguous.
 const aliasOwner = new Map<string, string>();
 for (const ingredient of INGREDIENTS) {
-  if (ingredient.allergenKey && !isAllergenKey(ingredient.allergenKey)) {
-    error(`ingredient:${ingredient.slug}`, `unknown allergen key "${ingredient.allergenKey}"`);
+  const at = `ingredient:${ingredient.slug}`;
+  for (const key of ingredient.allergens ?? []) {
+    if (!isAllergenKey(key)) error(at, `unknown allergen key "${key}"`);
+  }
+  if (new Set(ingredient.allergens ?? []).size !== (ingredient.allergens ?? []).length) {
+    error(at, 'allergen listed twice');
+  }
+  for (const key of ingredient.cautions ?? []) {
+    if (!isCautionKey(key)) error(at, `unknown health caution "${key}"`);
+  }
+  for (const sub of ingredient.substitutes ?? []) {
+    if (!sub.ingredient === !sub.name) {
+      error(at, 'a substitute needs exactly one of "ingredient" or "name"');
+    }
+    if (sub.ingredient && !ingredientSlugs.has(sub.ingredient)) {
+      error(at, `substitute "${sub.ingredient}" is not in the catalogue`);
+    }
+    if (sub.ingredient === ingredient.slug) error(at, 'an ingredient cannot substitute itself');
+    if (!sub.note.trim()) error(at, 'every substitute needs a note saying what changes');
+    for (const key of sub.allergens ?? []) {
+      if (!isAllergenKey(key)) error(at, `substitute has unknown allergen "${key}"`);
+    }
   }
   if (ingredient.gramsPerPiece !== undefined && ingredient.gramsPerPiece <= 0) {
     error(`ingredient:${ingredient.slug}`, 'gramsPerPiece must be positive');
@@ -138,6 +163,28 @@ for (const recipe of ALL_RECIPE_SEEDS) {
   if (recipe.description.length < 40) warn(where, 'description is very short');
   if (recipe.instructions.length < 2) warn(where, 'only one step — is the method complete?');
   if (!recipe.heritage) warn(where, 'no heritage text — the Story tab will be thin');
+
+  if (recipe.videoUrl !== undefined) {
+    const video = parseVideoUrl(recipe.videoUrl);
+    if (!video.ok)
+      error(where, `videoUrl is not an allowed YouTube/Vimeo link: ${recipe.videoUrl}`);
+  }
+
+  // Dietary tags are claims people rely on for health and belief. Every one is
+  // checked against the ingredients — optional ones included.
+  const facts = recipe.ingredients
+    .map((line) => (line.ingredient ? ingredientBySlug.get(line.ingredient) : undefined))
+    .filter((i): i is (typeof INGREDIENTS)[number] => i !== undefined)
+    .map((i) => ({
+      slug: i.slug,
+      name: i.name,
+      category: i.category,
+      allergens: i.allergens ?? [],
+      animalProduct: i.animalProduct,
+    }));
+  for (const v of checkDietaryTags(recipe.tags, facts)) {
+    error(where, `tagged "${v.tag}" but contains ${v.ingredientName}`);
+  }
 
   if (recipe.dishGroup) {
     dishGroups.set(recipe.dishGroup, [...(dishGroups.get(recipe.dishGroup) ?? []), recipe.slug]);

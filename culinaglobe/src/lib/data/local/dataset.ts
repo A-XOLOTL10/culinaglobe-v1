@@ -4,6 +4,7 @@ import { INGREDIENTS } from '@/content/ingredients';
 import { ALL_RECIPE_SEEDS } from '@/content/recipes';
 import type { RecipeIngredientSeed } from '@/content/types';
 import { deriveAllergens } from '@/lib/allergens';
+import { deriveCautions } from '@/lib/health/cautions';
 import { stableId } from '@/lib/utils';
 import type {
   Category,
@@ -11,6 +12,7 @@ import type {
   Ingredient,
   RecipeDetail,
   RecipeIngredient,
+  Substitute,
   Tag,
 } from '@/lib/data/types';
 
@@ -66,14 +68,43 @@ export function getDataset(): Dataset {
     defaultUnit: i.defaultUnit,
     ...(i.densityGPerMl !== undefined ? { densityGPerMl: i.densityGPerMl } : {}),
     ...(i.gramsPerPiece !== undefined ? { gramsPerPiece: i.gramsPerPiece } : {}),
-    isAllergen: i.allergenKey !== undefined,
-    ...(i.allergenKey ? { allergenKey: i.allergenKey } : {}),
+    isAllergen: (i.allergens ?? []).length > 0,
+    allergens: [...(i.allergens ?? [])],
+    cautions: [...(i.cautions ?? [])],
+    ...(i.animalProduct ? { animalProduct: i.animalProduct } : {}),
+    substitutes: [], // resolved below, once every ingredient exists
     aliases: i.aliases ?? [],
   }));
 
   const categoryBySlug = new Map(categories.map((c) => [c.slug, c]));
   const tagBySlug = new Map(tags.map((t) => [t.slug, t]));
   const ingredientBySlug = new Map(ingredients.map((i) => [i.slug, i]));
+
+  // Substitutes may point at other catalogue ingredients, so they resolve in a
+  // second pass. A catalogue substitute carries its real allergens; a free-text
+  // one carries only what the seed declares (undefined = unknown).
+  for (const seed of INGREDIENTS) {
+    const ingredient = required(ingredientBySlug.get(seed.slug), `ingredient "${seed.slug}"`);
+    ingredient.substitutes = (seed.substitutes ?? []).map((sub): Substitute => {
+      if (sub.ingredient) {
+        const target = required(
+          ingredientBySlug.get(sub.ingredient),
+          `ingredient "${seed.slug}" lists unknown substitute "${sub.ingredient}"`,
+        );
+        return {
+          ingredientSlug: target.slug,
+          name: target.name,
+          note: sub.note,
+          allergens: target.allergens,
+        };
+      }
+      return {
+        name: required(sub.name, `ingredient "${seed.slug}" has a substitute with no name`),
+        note: sub.note,
+        ...(sub.allergens ? { allergens: sub.allergens } : {}),
+      };
+    });
+  }
 
   const cuisines: Cuisine[] = CUISINES.map((c) => ({
     id: stableId(`cuisine:${c.slug}`),
@@ -181,6 +212,7 @@ export function getDataset(): Dataset {
       pairing: seed.pairing,
       secrets: seed.secrets,
       allergens: deriveAllergens(ingredientLines),
+      cautions: deriveCautions(ingredientLines),
       ingredients: ingredientLines,
       instructions: seed.instructions.map((step, index) => ({
         id: stableId(`step:${seed.slug}:${index}`),

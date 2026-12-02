@@ -35,11 +35,13 @@ export default async function RootLayout({
   const cuisines = cuisinesResult.ok ? cuisinesResult.value : [];
 
   return (
-    <html lang="en">
+    // data-scroll-behavior lets Next.js turn smooth scrolling off while it
+    // changes page, so navigation lands at the top instantly.
+    <html lang="en" data-scroll-behavior="smooth">
       <body className="aurora min-h-dvh">
         <a
           href="#main"
-          className="focus:bg-accent focus:text-text-on-accent sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[--z-toast] focus:rounded-[--radius-sm] focus:px-4 focus:py-2"
+          className="focus:bg-accent focus:text-text-on-accent sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-(--z-toast) focus:rounded-(--radius-sm) focus:px-4 focus:py-2"
         >
           Skip to content
         </a>

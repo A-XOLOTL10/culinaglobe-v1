@@ -11,28 +11,11 @@
  * changes we bump it and old data is ignored rather than mis-parsed.
  */
 
+import { parseGuestState, type GuestShoppingItem, type GuestState } from './schema';
+
+export type { GuestShoppingItem, GuestState };
+
 const STORAGE_KEY = 'culinaglobe.guest.v1';
-
-export interface GuestShoppingItem {
-  id: string;
-  ingredientSlug?: string;
-  displayName: string;
-  quantity?: number;
-  unit?: string;
-  qualitativeText?: string;
-  isChecked: boolean;
-  aisle: string;
-  sources: { recipeSlug: string; recipeTitle: string; servings: number; contributed?: number }[];
-}
-
-export interface GuestState {
-  version: 1;
-  savedRecipeSlugs: string[];
-  shoppingItems: GuestShoppingItem[];
-  /** Generated once and kept. It is what makes the V2 account merge idempotent. */
-  mergeToken: string;
-  updatedAt: string;
-}
 
 function emptyState(): GuestState {
   return {
@@ -49,17 +32,6 @@ function emptyState(): GuestState {
 
 let memory: GuestState | undefined;
 let degraded = false;
-
-function isGuestState(value: unknown): value is GuestState {
-  if (typeof value !== 'object' || value === null) return false;
-  const v = value as Partial<GuestState>;
-  return (
-    v.version === 1 &&
-    Array.isArray(v.savedRecipeSlugs) &&
-    Array.isArray(v.shoppingItems) &&
-    typeof v.mergeToken === 'string'
-  );
-}
 
 export function isDegraded(): boolean {
   return degraded;
@@ -90,19 +62,31 @@ export function getSnapshot(): GuestState {
 
 export function read(): GuestState {
   if (memory) return memory;
+
+  let raw: string | null = null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed: unknown = JSON.parse(raw);
-      // Corrupt or unknown-version data is discarded, never coerced.
-      if (isGuestState(parsed)) {
-        memory = parsed;
-        return parsed;
-      }
-    }
+    raw = window.localStorage.getItem(STORAGE_KEY);
   } catch {
+    // Storage itself is unavailable (private mode, blocked by policy).
     degraded = true;
   }
+
+  if (raw) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      parsed = undefined; // corrupt JSON is bad data, not blocked storage
+    }
+    // Validated, never coerced: tampered or unknown-version data is dropped
+    // item by item (see schema.ts), and an unusable envelope starts fresh.
+    const valid = parseGuestState(parsed);
+    if (valid) {
+      memory = valid;
+      return valid;
+    }
+  }
+
   memory = emptyState();
   return memory;
 }

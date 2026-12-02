@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { AlertTriangle, ShieldCheck } from 'lucide-react';
 import { ALLERGEN_DISCLAIMER } from '@/config/site';
 import { formatAllergenList } from '@/lib/allergens';
@@ -15,7 +16,7 @@ export function AllergenNotice({ allergens }: { allergens: AllergenKey[] }) {
   return (
     <section
       aria-labelledby="allergen-heading"
-      className={`rounded-[--radius-md] border p-4 ${
+      className={`rounded-(--radius-md) border p-4 ${
         hasAllergens ? 'border-danger/25 bg-danger-soft' : 'border-line bg-surface-2'
       }`}
     >
@@ -34,7 +35,12 @@ export function AllergenNotice({ allergens }: { allergens: AllergenKey[] }) {
           <>No declarable allergens in the listed ingredients</>
         )}
       </h2>
-      <p className="text-text-muted mt-2 text-[12.5px] leading-relaxed">{ALLERGEN_DISCLAIMER}</p>
+      <p className="text-text-muted mt-2 text-[12.5px] leading-relaxed">
+        {ALLERGEN_DISCLAIMER}{' '}
+        <Link href="/legal/health-and-allergens" className="hover:text-accent underline">
+          Health &amp; Allergy notice
+        </Link>
+      </p>
     </section>
   );
 }

@@ -138,6 +138,22 @@ export function runRepositoryContract(name: string, makeRepositories: () => Repo
         expect(result.error.code).toBe('NOT_FOUND');
       });
 
+      it('answers malformed slugs with NOT_FOUND, never an error or a throw', async () => {
+        // Every adapter must reject these BEFORE they reach storage — for the
+        // Supabase adapter that means before they reach a query.
+        for (const bad of ['../etc/passwd', "x'; drop table recipes;--", 'A'.repeat(500), '']) {
+          const recipe = await repos.recipes.getBySlug(bad);
+          expect(recipe.ok, bad).toBe(false);
+          if (!recipe.ok) expect(recipe.error.code).toBe('NOT_FOUND');
+          const cuisine = await repos.cuisines.getBySlug(bad);
+          expect(cuisine.ok, bad).toBe(false);
+          const siblings = await repos.recipes.siblingsInDishGroup(bad);
+          expect(siblings.ok && siblings.value).toEqual([]);
+        }
+        const many = await repos.recipes.getManyBySlugs(['../x', '<script>']);
+        expect(many.ok && many.value).toEqual([]);
+      });
+
       it('excludes the recipe itself from its dish-group siblings', async () => {
         const slugs = await repos.recipes.listSlugs();
         if (!slugs.ok) return;

@@ -11,6 +11,11 @@ import { X } from 'lucide-react';
  * focus trap, the inert background, the Escape key and the top-layer stacking
  * that a div-based modal has to reimplement badly. Closing means going back,
  * because the URL is what opened it.
+ *
+ * Scrolling: the <dialog> itself is the scroll container, pinned to exactly the
+ * viewport (h-dvh). If it were allowed to grow with its content, the bottom of a
+ * long recipe would sit below the screen with nothing able to scroll it, because
+ * the page behind is locked (see `html:has(dialog[open])` in globals.css).
  */
 export function RouteModal({ children, label }: { children: React.ReactNode; label: string }) {
   const router = useRouter();
@@ -19,43 +24,45 @@ export function RouteModal({ children, label }: { children: React.ReactNode; lab
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
-    // The page behind must not scroll while a modal owns the screen.
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
   }, []);
+
+  // Moving between recipes inside the modal (e.g. a sibling dish) reuses this
+  // component, so start each recipe at its top rather than mid-page.
+  useEffect(() => {
+    ref.current?.scrollTo({ top: 0 });
+  }, [label]);
 
   const close = useCallback(() => {
     router.back();
   }, [router]);
 
+  // A click whose target is the dialog or the centring wrapper landed outside
+  // the panel — i.e. on the dimmed backdrop.
+  const closeOnBackdrop = (e: React.MouseEvent) => {
+    if (e.target === e.currentTarget) close();
+  };
+
   return (
     <dialog
       ref={ref}
       aria-label={label}
-      onClose={close}
       onCancel={(e) => {
         // Let React drive the close so `router.back()` runs exactly once.
         e.preventDefault();
         close();
       }}
-      onClick={(e) => {
-        // Clicking the backdrop means clicking the dialog itself — anything
-        // inside the panel stops the event before it reaches here.
-        if (e.target === ref.current) close();
-      }}
-      className="route-modal m-0 max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      onClick={closeOnBackdrop}
+      className="route-modal fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-transparent p-0 backdrop:bg-black/70 backdrop:backdrop-blur-sm"
     >
-      <div className="flex min-h-dvh w-screen items-start justify-center overflow-y-auto p-0 sm:p-6">
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="border-line bg-bg relative w-full max-w-4xl rounded-none shadow-[0_40px_120px_-20px_rgb(0_0_0/0.8)] sm:rounded-[--radius-lg] sm:border"
-        >
+      <div
+        onClick={closeOnBackdrop}
+        className="flex min-h-full items-start justify-center p-0 sm:px-6 sm:py-10"
+      >
+        <div className="route-modal-panel border-line bg-bg relative w-full max-w-4xl rounded-none shadow-(--shadow-modal) sm:rounded-(--radius-lg) sm:border">
           {/* Its own sticky row rather than a floated corner button — otherwise
-              it lands on top of the recipe's save button. */}
-          <div className="bg-bg/90 sticky top-0 z-[3] flex justify-end px-4 pt-4 pb-2 backdrop-blur sm:px-6">
+              it lands on top of the recipe's save button. It sticks to the top
+              of the dialog (the scroll container), so it is always reachable. */}
+          <div className="bg-bg/90 sticky top-0 z-[3] flex justify-end px-4 pt-4 pb-2 backdrop-blur sm:rounded-t-(--radius-lg) sm:px-6">
             <button
               type="button"
               onClick={close}

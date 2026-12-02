@@ -1,4 +1,4 @@
-import type { GuestShoppingItem } from '@/lib/data/guest/guestStore';
+import type { GuestShoppingItem } from '@/lib/data/guest/schema';
 
 /**
  * The shopping-list algebra, extracted from React so it can be tested directly.

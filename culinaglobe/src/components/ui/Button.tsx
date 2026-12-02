@@ -17,9 +17,9 @@ const button = cva(
         outline: 'border border-line-strong text-text hover:bg-surface-2',
       },
       size: {
-        sm: 'h-8 rounded-[--radius-xs] px-3 text-[13px]',
-        md: 'h-10 rounded-[--radius-sm] px-4 text-sm',
-        lg: 'h-12 rounded-[--radius-sm] px-6 text-[15px]',
+        sm: 'h-8 rounded-(--radius-xs) px-3 text-[13px]',
+        md: 'h-10 rounded-(--radius-sm) px-4 text-sm',
+        lg: 'h-12 rounded-(--radius-sm) px-6 text-[15px]',
       },
       block: { true: 'w-full', false: '' },
     },

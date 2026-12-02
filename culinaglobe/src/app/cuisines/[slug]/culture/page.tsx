@@ -37,9 +37,9 @@ function Panel({
 }) {
   if (items.length === 0) return null;
   return (
-    <section className="border-line bg-surface rounded-[--radius-lg] border p-5">
+    <section className="border-line bg-surface rounded-(--radius-lg) border p-5">
       <h2 className="flex items-center gap-2.5 text-[15px] font-semibold">
-        <span className="bg-surface-2 grid h-9 w-9 shrink-0 place-items-center rounded-[--radius-sm] text-[--cuisine]">
+        <span className="bg-surface-2 grid h-9 w-9 shrink-0 place-items-center rounded-(--radius-sm) text-(--cuisine)">
           <Icon size={16} aria-hidden />
         </span>
         {title}
@@ -76,14 +76,14 @@ export default async function CulturePage(props: PageProps<'/cuisines/[slug]/cul
     >
       <Link
         href={`/cuisines/${cuisine.slug}`}
-        className="meta text-text-dim inline-flex items-center gap-2 transition-colors hover:text-[--cuisine]"
+        className="meta text-text-dim inline-flex items-center gap-2 transition-colors hover:text-(--cuisine)"
       >
         <ArrowLeft size={14} aria-hidden />
         Back to the {cuisine.name} kitchen
       </Link>
 
       <header>
-        <p className="eyebrow text-[--cuisine]">{cuisine.region}</p>
+        <p className="eyebrow text-(--cuisine)">{cuisine.region}</p>
         <h1 className="mt-2 flex flex-wrap items-baseline gap-3">
           <span className="text-text-dim font-mono text-[26px] font-medium tracking-tight">
             {cuisine.code}
@@ -100,7 +100,7 @@ export default async function CulturePage(props: PageProps<'/cuisines/[slug]/cul
         </p>
       </header>
 
-      <section className="border-line bg-surface relative overflow-hidden rounded-[--radius-lg] border p-6">
+      <section className="border-line bg-surface relative overflow-hidden rounded-(--radius-lg) border p-6">
         <span
           aria-hidden
           className="pointer-events-none absolute inset-0"
@@ -110,7 +110,7 @@ export default async function CulturePage(props: PageProps<'/cuisines/[slug]/cul
           }}
         />
         <div className="relative">
-          <h2 className="eyebrow flex items-center gap-2 text-[--cuisine]">
+          <h2 className="eyebrow flex items-center gap-2 text-(--cuisine)">
             <Flame size={14} aria-hidden />
             The technique that decides everything
           </h2>
@@ -133,7 +133,7 @@ export default async function CulturePage(props: PageProps<'/cuisines/[slug]/cul
             </h2>
             <Link
               href={`/cuisines/${cuisine.slug}`}
-              className="meta text-text-muted shrink-0 transition-colors hover:text-[--cuisine]"
+              className="meta text-text-muted shrink-0 transition-colors hover:text-(--cuisine)"
             >
               All {cuisine.recipeCount} →
             </Link>

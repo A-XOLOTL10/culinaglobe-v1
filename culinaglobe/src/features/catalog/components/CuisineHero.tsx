@@ -7,7 +7,7 @@ export function CuisineHero({ cuisine }: { cuisine: Cuisine }) {
   return (
     <section
       data-cuisine={cuisine.themeKey}
-      className="border-line bg-surface relative overflow-hidden rounded-[--radius-lg] border"
+      className="border-line bg-surface relative overflow-hidden rounded-(--radius-lg) border"
     >
       <span
         aria-hidden
@@ -19,7 +19,7 @@ export function CuisineHero({ cuisine }: { cuisine: Cuisine }) {
       />
       <div className="relative flex flex-col gap-5 p-6 sm:p-8 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <p className="eyebrow flex flex-wrap items-center gap-x-2 gap-y-1 text-[--cuisine]">
+          <p className="eyebrow flex flex-wrap items-center gap-x-2 gap-y-1 text-(--cuisine)">
             {cuisine.greeting}
             <span className="text-text-dim">·</span>
             <span className="text-text-dim">
@@ -32,7 +32,7 @@ export function CuisineHero({ cuisine }: { cuisine: Cuisine }) {
               {cuisine.code}
             </span>
             <span className="display-italic text-[38px] leading-tight sm:text-[46px]">
-              {cuisine.name} <span className="text-[--cuisine]">Kitchen</span>
+              {cuisine.name} <span className="text-(--cuisine)">Kitchen</span>
             </span>
             {cuisine.nativeName ? (
               <span className="font-intl text-text-dim text-lg">{cuisine.nativeName}</span>
@@ -45,7 +45,7 @@ export function CuisineHero({ cuisine }: { cuisine: Cuisine }) {
             {cuisine.flavorProfile.map((flavour) => (
               <li
                 key={flavour}
-                className="text-text rounded-full border border-[--cuisine]/25 bg-[--cuisine]/10 px-3 py-1 text-[12.5px]"
+                className="text-text rounded-full border border-(--cuisine)/25 bg-(--cuisine)/10 px-3 py-1 text-[12.5px]"
               >
                 {flavour}
               </li>
@@ -57,7 +57,7 @@ export function CuisineHero({ cuisine }: { cuisine: Cuisine }) {
           href={`/cuisines/${cuisine.slug}/culture`}
           className="border-line bg-surface-2 text-text hover:border-line-strong hover:bg-surface-hover inline-flex shrink-0 items-center gap-2 self-start rounded-full border px-4 py-2.5 text-sm font-medium transition-colors"
         >
-          <BookOpen size={15} className="text-[--cuisine]" aria-hidden />
+          <BookOpen size={15} className="text-(--cuisine)" aria-hidden />
           Culture &amp; ingredients
         </Link>
       </div>

@@ -4,7 +4,7 @@ import { Search as SearchIcon } from 'lucide-react';
 import { getRepositories } from '@/lib/data/local/repositories';
 import { FilterBar } from '@/features/catalog/components/FilterBar';
 import { RecipeGrid } from '@/features/catalog/components/RecipeGrid';
-import { parseListSearchParams, single } from '@/features/catalog/lib/searchParams';
+import { parseListSearchParams, parseQuery } from '@/features/catalog/lib/searchParams';
 import type { MatchField } from '@/lib/data/repositories';
 
 // Search results are personal to the query, not a page worth indexing.
@@ -24,7 +24,7 @@ const MATCH_LABEL: Record<MatchField, string> = {
 
 export default async function SearchPage(props: PageProps<'/search'>) {
   const search = await props.searchParams;
-  const q = (single(search.q) ?? '').trim();
+  const q = parseQuery(search);
   const filters = parseListSearchParams(search);
   const repos = getRepositories();
 
@@ -94,7 +94,7 @@ export default async function SearchPage(props: PageProps<'/search'>) {
           <FilterBar basePath={basePath} categories={categories} current={filters.state} />
 
           {ranked.length === 0 ? (
-            <div className="border-line bg-surface rounded-[--radius-lg] border px-6 py-16 text-center">
+            <div className="border-line bg-surface rounded-(--radius-lg) border px-6 py-16 text-center">
               <h2 className="display-italic text-2xl">Nothing matched “{q}”</h2>
               <p className="text-text-muted mx-auto mt-2 max-w-md text-sm">
                 We only search the{' '}
@@ -103,7 +103,7 @@ export default async function SearchPage(props: PageProps<'/search'>) {
               </p>
               <Link
                 href="/recipes"
-                className="bg-accent text-text-on-accent hover:bg-accent-hot mt-6 inline-flex h-11 items-center rounded-[--radius-sm] px-5 text-sm font-medium transition-colors"
+                className="bg-accent text-text-on-accent hover:bg-accent-hot mt-6 inline-flex h-11 items-center rounded-(--radius-sm) px-5 text-sm font-medium transition-colors"
               >
                 Browse everything
               </Link>

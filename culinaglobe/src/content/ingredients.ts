@@ -42,7 +42,7 @@ export const INGREDIENTS: IngredientSeed[] = [
     name: 'Spaghetti',
     category: 'grains_pasta',
     defaultUnit: 'g',
-    allergenKey: 'gluten',
+    allergens: ['gluten'],
   },
   {
     slug: 'tipo-00-flour',
@@ -50,7 +50,13 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'bakery',
     defaultUnit: 'g',
     densityGPerMl: 0.53,
-    allergenKey: 'gluten',
+    allergens: ['gluten'],
+    substitutes: [
+      {
+        ingredient: 'plain-flour',
+        note: 'Slightly less stretchy dough — let it rest a little longer.',
+      },
+    ],
   },
   {
     slug: 'plain-flour',
@@ -58,7 +64,7 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'bakery',
     defaultUnit: 'g',
     densityGPerMl: 0.53,
-    allergenKey: 'gluten',
+    allergens: ['gluten'],
     aliases: ['all purpose flour'],
   },
   {
@@ -68,6 +74,9 @@ export const INGREDIENTS: IngredientSeed[] = [
     defaultUnit: 'g',
     densityGPerMl: 0.7,
     aliases: ['katakuriko'],
+    substitutes: [
+      { name: 'Cornflour (cornstarch)', note: 'Coating is a little less crisp.', allergens: [] },
+    ],
   },
   {
     slug: 'masa-harina',
@@ -90,9 +99,14 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'bakery',
     defaultUnit: 'slice',
     gramsPerPiece: 25,
-    allergenKey: 'gluten',
+    allergens: ['gluten'],
   },
-  { slug: 'rice-noodles', name: 'Flat rice noodles', category: 'grains_pasta', defaultUnit: 'g' },
+  {
+    slug: 'rice-noodles',
+    name: 'Flat rice noodles',
+    category: 'grains_pasta',
+    defaultUnit: 'g',
+  },
 
   // ── Produce ────────────────────────────────────────────────
   {
@@ -112,6 +126,8 @@ export const INGREDIENTS: IngredientSeed[] = [
     defaultUnit: 'piece',
     gramsPerPiece: 12,
     aliases: ['rodo', 'habanero'],
+    cautions: ['hot_chilli'],
+    substitutes: [{ name: 'Habanero', note: 'Same fruity heat — the closest swap.' }],
   },
   {
     slug: 'birds-eye-chilli',
@@ -121,6 +137,10 @@ export const INGREDIENTS: IngredientSeed[] = [
     defaultUnit: 'piece',
     gramsPerPiece: 2,
     aliases: ['thai chilli', 'prik kee noo'],
+    cautions: ['hot_chilli'],
+    substitutes: [
+      { name: 'Any small fresh red chilli', note: 'Usually milder — add more to taste.' },
+    ],
   },
   {
     slug: 'guajillo-chilli',
@@ -129,6 +149,9 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'herbs_spices',
     defaultUnit: 'piece',
     gramsPerPiece: 8,
+    substitutes: [
+      { ingredient: 'ancho-chilli', note: 'Sweeter and darker; the sauce loses some brightness.' },
+    ],
   },
   {
     slug: 'ancho-chilli',
@@ -137,6 +160,7 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'herbs_spices',
     defaultUnit: 'piece',
     gramsPerPiece: 15,
+    substitutes: [{ ingredient: 'guajillo-chilli', note: 'Brighter and a little hotter.' }],
   },
   {
     slug: 'plum-tomato',
@@ -152,6 +176,13 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'pantry',
     defaultUnit: 'can',
     gramsPerPiece: 400,
+    substitutes: [
+      {
+        name: 'Any good tinned whole plum tomatoes',
+        note: 'Taste and add a pinch of sugar if sharp.',
+        allergens: [],
+      },
+    ],
   },
   {
     slug: 'red-onion',
@@ -185,7 +216,12 @@ export const INGREDIENTS: IngredientSeed[] = [
     defaultUnit: 'clove',
     gramsPerPiece: 5,
   },
-  { slug: 'ginger', name: 'Fresh ginger', category: 'produce', defaultUnit: 'g' },
+  {
+    slug: 'ginger',
+    name: 'Fresh ginger',
+    category: 'produce',
+    defaultUnit: 'g',
+  },
   {
     slug: 'lemongrass',
     name: 'Lemongrass stalk',
@@ -193,6 +229,12 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'produce',
     defaultUnit: 'stalk',
     gramsPerPiece: 20,
+    substitutes: [
+      {
+        ingredient: 'lemon',
+        note: 'Use the zest only — you get the citrus but not the floral note.',
+      },
+    ],
   },
   {
     slug: 'lime',
@@ -237,7 +279,12 @@ export const INGREDIENTS: IngredientSeed[] = [
     gramsPerPiece: 200,
     aliases: ['zucchini'],
   },
-  { slug: 'spinach', name: 'Spinach', category: 'produce', defaultUnit: 'g' },
+  {
+    slug: 'spinach',
+    name: 'Spinach',
+    category: 'produce',
+    defaultUnit: 'g',
+  },
   {
     slug: 'coriander',
     name: 'Fresh coriander',
@@ -246,13 +293,21 @@ export const INGREDIENTS: IngredientSeed[] = [
     gramsPerPiece: 30,
     aliases: ['cilantro'],
   },
-  { slug: 'basil', name: 'Fresh basil', category: 'herbs_spices', defaultUnit: 'g' },
+  {
+    slug: 'basil',
+    name: 'Fresh basil',
+    category: 'herbs_spices',
+    defaultUnit: 'g',
+  },
   {
     slug: 'thai-basil',
     name: 'Thai holy basil',
     category: 'herbs_spices',
     defaultUnit: 'g',
     aliases: ['krapow'],
+    substitutes: [
+      { ingredient: 'basil', note: 'Add a few mint leaves to get closer to the aniseed note.' },
+    ],
   },
   {
     slug: 'spring-onion',
@@ -263,7 +318,12 @@ export const INGREDIENTS: IngredientSeed[] = [
     gramsPerPiece: 15,
     aliases: ['scallion'],
   },
-  { slug: 'thyme-fresh', name: 'Fresh thyme', category: 'herbs_spices', defaultUnit: 'g' },
+  {
+    slug: 'thyme-fresh',
+    name: 'Fresh thyme',
+    category: 'herbs_spices',
+    defaultUnit: 'g',
+  },
   {
     slug: 'bay-leaf',
     name: 'Bay leaf',
@@ -282,8 +342,20 @@ export const INGREDIENTS: IngredientSeed[] = [
   },
 
   // ── Meat, fish, dairy, eggs ────────────────────────────────
-  { slug: 'beef-sirloin', name: 'Beef sirloin', category: 'meat', defaultUnit: 'g' },
-  { slug: 'beef-chuck', name: 'Beef chuck', category: 'meat', defaultUnit: 'g' },
+  {
+    slug: 'beef-sirloin',
+    name: 'Beef sirloin',
+    category: 'meat',
+    defaultUnit: 'g',
+    cautions: ['raw_meat'],
+  },
+  {
+    slug: 'beef-chuck',
+    name: 'Beef chuck',
+    category: 'meat',
+    defaultUnit: 'g',
+    cautions: ['raw_meat'],
+  },
   {
     slug: 'chicken-thigh',
     name: 'Chicken thigh',
@@ -291,6 +363,7 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'meat',
     defaultUnit: 'piece',
     gramsPerPiece: 120,
+    cautions: ['raw_poultry'],
   },
   {
     slug: 'chicken-breast',
@@ -299,14 +372,21 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'meat',
     defaultUnit: 'piece',
     gramsPerPiece: 180,
+    cautions: ['raw_poultry'],
   },
-  { slug: 'pork-shoulder', name: 'Pork shoulder', category: 'meat', defaultUnit: 'g' },
+  {
+    slug: 'pork-shoulder',
+    name: 'Pork shoulder',
+    category: 'meat',
+    defaultUnit: 'g',
+    cautions: ['raw_meat'],
+  },
   {
     slug: 'smoked-mackerel',
     name: 'Smoked mackerel',
     category: 'seafood',
     defaultUnit: 'g',
-    allergenKey: 'fish',
+    allergens: ['fish'],
   },
   {
     slug: 'dried-crayfish',
@@ -314,14 +394,14 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'seafood',
     defaultUnit: 'g',
     densityGPerMl: 0.4,
-    allergenKey: 'crustacean',
+    allergens: ['crustacean'],
   },
   {
     slug: 'katsuobushi',
     name: 'Katsuobushi (bonito flakes)',
     category: 'seafood',
     defaultUnit: 'g',
-    allergenKey: 'fish',
+    allergens: ['fish'],
   },
   {
     slug: 'egg',
@@ -330,7 +410,8 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'dairy_eggs',
     defaultUnit: 'piece',
     gramsPerPiece: 50,
-    allergenKey: 'egg',
+    allergens: ['egg'],
+    cautions: ['raw_egg'],
   },
   {
     slug: 'butter',
@@ -338,28 +419,31 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'dairy_eggs',
     defaultUnit: 'g',
     densityGPerMl: 0.91,
-    allergenKey: 'dairy',
+    allergens: ['dairy'],
   },
   {
     slug: 'parmigiano',
     name: 'Parmigiano Reggiano',
     category: 'dairy_eggs',
     defaultUnit: 'g',
-    allergenKey: 'dairy',
+    allergens: ['dairy'],
   },
   {
     slug: 'pecorino',
     name: 'Pecorino Romano',
     category: 'dairy_eggs',
     defaultUnit: 'g',
-    allergenKey: 'dairy',
+    allergens: ['dairy'],
+    substitutes: [
+      { ingredient: 'parmigiano', note: 'Milder and less salty; the sauce is easier to emulsify.' },
+    ],
   },
   {
     slug: 'mozzarella',
     name: 'Fior di latte mozzarella',
     category: 'dairy_eggs',
     defaultUnit: 'g',
-    allergenKey: 'dairy',
+    allergens: ['dairy'],
   },
   {
     slug: 'double-cream',
@@ -367,14 +451,17 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'dairy_eggs',
     defaultUnit: 'ml',
     densityGPerMl: 1.0,
-    allergenKey: 'dairy',
+    allergens: ['dairy'],
   },
   {
     slug: 'gruyere',
     name: 'Gruyère',
     category: 'dairy_eggs',
     defaultUnit: 'g',
-    allergenKey: 'dairy',
+    allergens: ['dairy'],
+    substitutes: [
+      { name: 'Comté or Emmental', note: 'Both melt the same way.', allergens: ['dairy'] },
+    ],
   },
   {
     slug: 'yoghurt',
@@ -382,7 +469,7 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'dairy_eggs',
     defaultUnit: 'g',
     densityGPerMl: 1.03,
-    allergenKey: 'dairy',
+    allergens: ['dairy'],
   },
 
   // ── Pantry, oils, condiments ───────────────────────────────
@@ -413,7 +500,7 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'condiments',
     defaultUnit: 'ml',
     densityGPerMl: 0.92,
-    allergenKey: 'sesame',
+    allergens: ['sesame'],
   },
   {
     slug: 'ghee',
@@ -421,7 +508,10 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'dairy_eggs',
     defaultUnit: 'g',
     densityGPerMl: 0.91,
-    allergenKey: 'dairy',
+    allergens: ['dairy'],
+    substitutes: [
+      { ingredient: 'butter', note: 'Add a splash of oil so it does not burn at high heat.' },
+    ],
   },
   {
     slug: 'tomato-paste',
@@ -437,7 +527,8 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'condiments',
     defaultUnit: 'ml',
     densityGPerMl: 1.15,
-    allergenKey: 'soy',
+    allergens: ['soy', 'gluten'],
+    cautions: ['high_salt'],
   },
   {
     slug: 'white-miso',
@@ -445,16 +536,38 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'condiments',
     defaultUnit: 'g',
     densityGPerMl: 1.25,
-    allergenKey: 'soy',
+    allergens: ['soy'],
+    cautions: ['high_salt'],
   },
-  { slug: 'mirin', name: 'Mirin', category: 'condiments', defaultUnit: 'ml', densityGPerMl: 1.08 },
+  {
+    slug: 'mirin',
+    name: 'Mirin',
+    category: 'condiments',
+    defaultUnit: 'ml',
+    densityGPerMl: 1.08,
+    cautions: ['alcohol'],
+    substitutes: [
+      {
+        name: 'Dry sherry or sake with a pinch of sugar',
+        note: 'Also contains alcohol.',
+        allergens: ['sulphite'],
+      },
+    ],
+  },
   {
     slug: 'fish-sauce',
     name: 'Fish sauce',
     category: 'condiments',
     defaultUnit: 'ml',
     densityGPerMl: 1.2,
-    allergenKey: 'fish',
+    allergens: ['fish'],
+    cautions: ['high_salt'],
+    substitutes: [
+      {
+        ingredient: 'soy-sauce',
+        note: 'Changes both the flavour and the allergens — read them below.',
+      },
+    ],
   },
   {
     slug: 'oyster-sauce',
@@ -462,7 +575,7 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'condiments',
     defaultUnit: 'ml',
     densityGPerMl: 1.25,
-    allergenKey: 'mollusc',
+    allergens: ['mollusc', 'gluten'],
   },
   {
     slug: 'groundnut-paste',
@@ -470,16 +583,24 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'pantry',
     defaultUnit: 'g',
     densityGPerMl: 1.05,
-    allergenKey: 'peanut',
+    allergens: ['peanut'],
     aliases: ['peanut butter'],
+    substitutes: [
+      {
+        name: 'Unsweetened smooth peanut butter',
+        note: 'Check the label — many add sugar and salt.',
+        allergens: ['peanut'],
+      },
+    ],
   },
   {
     slug: 'peanuts',
     name: 'Roasted peanuts',
     category: 'pantry',
     defaultUnit: 'g',
-    allergenKey: 'peanut',
+    allergens: ['peanut'],
     aliases: ['groundnuts'],
+    cautions: ['whole_nuts'],
   },
   {
     slug: 'sesame-seeds',
@@ -487,7 +608,7 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'herbs_spices',
     defaultUnit: 'g',
     densityGPerMl: 0.6,
-    allergenKey: 'sesame',
+    allergens: ['sesame'],
   },
   {
     slug: 'coconut-milk',
@@ -502,6 +623,13 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'pantry',
     defaultUnit: 'g',
     densityGPerMl: 0.9,
+    substitutes: [
+      {
+        name: 'Light brown sugar',
+        note: 'Same weight; slightly less caramel depth.',
+        allergens: [],
+      },
+    ],
   },
   {
     slug: 'caster-sugar',
@@ -516,7 +644,7 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'condiments',
     defaultUnit: 'g',
     densityGPerMl: 1.1,
-    allergenKey: 'mustard',
+    allergens: ['mustard'],
   },
   {
     slug: 'white-wine',
@@ -524,7 +652,8 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'beverages',
     defaultUnit: 'ml',
     densityGPerMl: 0.99,
-    allergenKey: 'sulphite',
+    allergens: ['sulphite'],
+    cautions: ['alcohol'],
   },
   {
     slug: 'red-wine',
@@ -532,7 +661,8 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'beverages',
     defaultUnit: 'ml',
     densityGPerMl: 0.99,
-    allergenKey: 'sulphite',
+    allergens: ['sulphite'],
+    cautions: ['alcohol'],
   },
   {
     slug: 'beef-stock',
@@ -540,6 +670,7 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'pantry',
     defaultUnit: 'ml',
     densityGPerMl: 1.0,
+    animalProduct: 'meat',
   },
   {
     slug: 'chicken-stock',
@@ -547,8 +678,14 @@ export const INGREDIENTS: IngredientSeed[] = [
     category: 'pantry',
     defaultUnit: 'ml',
     densityGPerMl: 1.0,
+    animalProduct: 'meat',
   },
-  { slug: 'kombu', name: 'Kombu', category: 'pantry', defaultUnit: 'g' },
+  {
+    slug: 'kombu',
+    name: 'Kombu',
+    category: 'pantry',
+    defaultUnit: 'g',
+  },
 
   // ── Spices ─────────────────────────────────────────────────
   {

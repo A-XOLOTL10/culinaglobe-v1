@@ -75,6 +75,29 @@ export type AllergenKey =
   | 'lupin'
   | 'mollusc';
 
+/**
+ * Well-established food-safety cautions. Attached to ingredients and derived onto
+ * recipes the same way allergens are. The wording lives in lib/health.
+ */
+export type HealthCautionKey =
+  'raw_poultry' | 'raw_meat' | 'raw_egg' | 'hot_chilli' | 'alcohol' | 'high_salt' | 'whole_nuts';
+
+/** What kind of animal product an ingredient is — the basis of dietary-tag checks. */
+export type AnimalProduct = 'meat' | 'seafood' | 'dairy' | 'egg';
+
+/** "Can't find it? Try this." Either a catalogue ingredient or a named product. */
+export interface Substitute {
+  /** Present when the substitute is itself in the catalogue. */
+  ingredientSlug?: string;
+  name: string;
+  note: string;
+  /**
+   * Allergens the substitute is known to contain. `undefined` means unknown (a
+   * free-text product) — the UI must then say "check the label", never "none".
+   */
+  allergens?: AllergenKey[];
+}
+
 export interface Cuisine {
   id: string;
   slug: string;
@@ -130,7 +153,12 @@ export interface Ingredient {
   /** Required for count -> mass conversion. */
   gramsPerPiece?: number;
   isAllergen: boolean;
-  allergenKey?: AllergenKey;
+  /** An ingredient can carry several allergens — soy sauce is soy AND wheat. */
+  allergens: AllergenKey[];
+  cautions: HealthCautionKey[];
+  /** Explicit only where the category does not already say it (e.g. beef stock). */
+  animalProduct?: AnimalProduct;
+  substitutes: Substitute[];
   aliases: string[];
 }
 
@@ -224,6 +252,8 @@ export interface RecipeDetail extends RecipeSummary {
   secrets: string[];
   /** Derived from ingredients, never stored. ADR-022. */
   allergens: AllergenKey[];
+  /** Derived from ingredients, never stored — same rule as allergens. */
+  cautions: HealthCautionKey[];
   /** Non-dismissible correction banner when set (ADR-031). */
   safetyNotice?: string;
   safetyNoticeAt?: string;

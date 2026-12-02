@@ -27,7 +27,7 @@ export function CuisineSelector({
                 data-cuisine={cuisine.themeKey}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex items-center gap-3 rounded-[--radius-md] border px-4 py-3 transition-all',
+                  'flex items-center gap-3 rounded-(--radius-md) border px-4 py-3 transition-all',
                   active
                     ? 'bg-accent text-text-on-accent border-transparent shadow-[0_0_36px_-10px_var(--color-accent)]'
                     : 'border-line bg-surface hover:border-line-strong hover:bg-surface-2',
@@ -36,7 +36,7 @@ export function CuisineSelector({
                 <span
                   className={cn(
                     'font-mono text-[19px] leading-none font-medium tracking-tight',
-                    active ? 'text-text-on-accent' : 'text-[--cuisine]',
+                    active ? 'text-text-on-accent' : 'text-(--cuisine)',
                   )}
                 >
                   {cuisine.code}

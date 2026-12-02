@@ -5,7 +5,8 @@ import { CuisineSelector } from '@/features/catalog/components/CuisineSelector';
 import { CuisineHero } from '@/features/catalog/components/CuisineHero';
 import { FilterBar } from '@/features/catalog/components/FilterBar';
 import { RecipeGrid } from '@/features/catalog/components/RecipeGrid';
-import type { Difficulty, RecipeListQuery } from '@/lib/data/types';
+import { parseListSearchParams } from '@/features/catalog/lib/searchParams';
+import { scopeToCuisine } from '@/lib/data/scoped';
 
 export const revalidate = 3600;
 
@@ -26,49 +27,31 @@ export async function generateMetadata(props: PageProps<'/cuisines/[slug]'>): Pr
   };
 }
 
-const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
-
 export default async function CuisinePage(props: PageProps<'/cuisines/[slug]'>) {
   const { slug } = await props.params;
   const search = await props.searchParams;
   const repos = getRepositories();
 
-  const [cuisineResult, cuisinesResult, categoriesResult] = await Promise.all([
-    repos.cuisines.getBySlug(slug),
+  const [scopeResult, cuisinesResult, categoriesResult] = await Promise.all([
+    scopeToCuisine(repos, slug),
     repos.cuisines.list(),
     repos.taxonomy.categories(),
   ]);
 
-  if (!cuisineResult.ok) notFound();
+  if (!scopeResult.ok) notFound();
 
-  const cuisine = cuisineResult.value;
+  const scope = scopeResult.value;
+  const cuisine = scope.cuisine;
   const cuisines = cuisinesResult.ok ? cuisinesResult.value : [];
   const allCategories = categoriesResult.ok ? categoriesResult.value : [];
 
-  const single = (v: string | string[] | undefined): string | undefined =>
-    Array.isArray(v) ? v[0] : v;
-
-  const categoryParam = single(search.category);
-  const difficultyParam = single(search.difficulty);
-  const maxTimeParam = Number(single(search.maxTime));
-
-  const difficulty = DIFFICULTIES.find((d) => d === difficultyParam);
-  const maxTime = Number.isFinite(maxTimeParam) && maxTimeParam > 0 ? maxTimeParam : undefined;
-
-  const query: RecipeListQuery = {
-    cuisineSlugs: [cuisine.slug],
-    ...(categoryParam ? { categorySlugs: [categoryParam] } : {}),
-    ...(difficulty ? { difficulty: [difficulty] } : {}),
-    ...(maxTime !== undefined ? { maxTotalMinutes: maxTime } : {}),
-    sort: 'newest',
-  };
-
-  const listResult = await repos.recipes.list(query);
+  const filters = parseListSearchParams(search);
+  const listResult = await scope.listRecipes({ ...filters.query, sort: 'newest' });
   const recipes = listResult.ok ? listResult.value.items : [];
   const total = listResult.ok ? listResult.value.total : 0;
 
   // Only show categories this cuisine actually has, so no filter leads nowhere.
-  const availableResult = await repos.recipes.list({ cuisineSlugs: [cuisine.slug], pageSize: 48 });
+  const availableResult = await scope.listRecipes({ pageSize: 48 });
   const availableCategorySlugs = new Set(
     availableResult.ok ? availableResult.value.items.map((r) => r.category.slug) : [],
   );
@@ -81,11 +64,7 @@ export default async function CuisinePage(props: PageProps<'/cuisines/[slug]'>) 
       <FilterBar
         basePath={`/cuisines/${cuisine.slug}`}
         categories={categories}
-        current={{
-          ...(categoryParam ? { category: categoryParam } : {}),
-          ...(difficulty ? { difficulty } : {}),
-          ...(maxTime !== undefined ? { maxTime } : {}),
-        }}
+        current={filters.state}
       />
       <p aria-live="polite" className="meta text-text-dim">
         {total} {total === 1 ? 'dish' : 'dishes'}

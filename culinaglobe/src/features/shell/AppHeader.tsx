@@ -6,11 +6,11 @@ import { FEATURES } from '@/config/features';
 
 export function AppHeader() {
   return (
-    <header className="border-line bg-bg/85 sticky top-0 z-[--z-header] border-b backdrop-blur-xl">
+    <header className="border-line bg-bg/85 sticky top-0 z-(--z-header) border-b backdrop-blur-xl">
       <div className="mx-auto flex h-[68px] max-w-[1400px] items-center gap-4 px-4 sm:px-6">
         {/* Brand */}
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <span className="bg-accent text-text-on-accent grid h-10 w-10 place-items-center rounded-[--radius-sm] shadow-[0_0_28px_-6px_var(--color-accent)]">
+          <span className="bg-accent text-text-on-accent grid h-10 w-10 place-items-center rounded-(--radius-sm) shadow-[0_0_28px_-6px_var(--color-accent)]">
             <ChefHat size={21} strokeWidth={2.2} aria-hidden />
           </span>
           <span className="hidden sm:block">
