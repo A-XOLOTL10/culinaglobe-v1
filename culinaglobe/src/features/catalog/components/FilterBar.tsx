@@ -14,14 +14,19 @@ export interface FilterState {
  * filtered view is shareable, back-button correct, indexable and — crucially —
  * server-rendered. These components never fetch anything.
  */
-function buildHref(base: string, current: FilterState, patch: Partial<FilterState>): string {
+export function buildHref(base: string, current: FilterState, patch: Partial<FilterState>): string {
   const next = { ...current, ...patch };
-  const params = new URLSearchParams();
+  // `base` may already carry a query (search passes `/search?q=rice`). Merge
+  // into it rather than appending a second `?`, which would turn the filter
+  // into part of the search text: `?q=rice?category=breakfast`.
+  const [path = '', existing = ''] = base.split('?', 2);
+  const params = new URLSearchParams(existing);
+  for (const key of ['category', 'difficulty', 'maxTime'] as const) params.delete(key);
   if (next.category) params.set('category', next.category);
   if (next.difficulty) params.set('difficulty', next.difficulty);
   if (next.maxTime) params.set('maxTime', String(next.maxTime));
   const qs = params.toString();
-  return qs ? `${base}?${qs}` : base;
+  return qs ? `${path}?${qs}` : path;
 }
 
 export function FilterBar({
