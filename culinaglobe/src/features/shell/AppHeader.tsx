@@ -1,5 +1,6 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { ChefHat, Search, Sparkles } from 'lucide-react';
+import { Search, Sparkles } from 'lucide-react';
 import { SITE } from '@/config/site';
 import { KitchenIndicators } from '@/features/kitchen/components/KitchenIndicators';
 import { FEATURES } from '@/config/features';
@@ -9,10 +10,19 @@ export function AppHeader() {
     <header className="border-line bg-bg/85 sticky top-0 z-(--z-header) border-b backdrop-blur-xl">
       <div className="mx-auto flex h-[68px] max-w-[1400px] items-center gap-4 px-4 sm:px-6">
         {/* Brand */}
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <span className="bg-accent text-text-on-accent grid h-10 w-10 place-items-center rounded-(--radius-sm) shadow-[0_0_28px_-6px_var(--color-accent)]">
-            <ChefHat size={21} strokeWidth={2.2} aria-hidden />
-          </span>
+        <Link
+          href="/"
+          aria-label={`${SITE.name} home`}
+          className="flex shrink-0 items-center gap-2.5"
+        >
+          <Image
+            src="/brand/culinaglobe-mark.png"
+            alt=""
+            width={40}
+            height={40}
+            loading="eager"
+            className="h-10 w-10 shrink-0 rounded-(--radius-sm) shadow-[0_0_28px_-6px_var(--color-accent)]"
+          />
           <span className="hidden sm:block">
             <span className="display-italic text-[21px] leading-none tracking-tight">
               Culina<span className="text-accent">Globe</span>

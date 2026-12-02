@@ -1,5 +1,5 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { ChefHat } from 'lucide-react';
 import { SITE } from '@/config/site';
 import { LEGAL_DOCS } from '@/content/legal';
 import type { Cuisine } from '@/lib/data/types';
@@ -10,9 +10,13 @@ export function AppFooter({ cuisines }: { cuisines: Cuisine[] }) {
       <div className="mx-auto grid max-w-[1400px] gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <span className="flex items-center gap-2.5">
-            <span className="bg-accent text-text-on-accent grid h-9 w-9 place-items-center rounded-(--radius-sm)">
-              <ChefHat size={18} strokeWidth={2.2} aria-hidden />
-            </span>
+            <Image
+              src="/brand/culinaglobe-mark.png"
+              alt=""
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 rounded-(--radius-sm)"
+            />
             <span className="display-italic text-[19px] leading-none">
               Culina<span className="text-accent">Globe</span>
             </span>
