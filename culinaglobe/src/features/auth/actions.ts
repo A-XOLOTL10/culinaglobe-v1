@@ -189,14 +189,6 @@ export async function updateDisplayName(input: { name: string }): Promise<Action
   return error ? { ok: false, message: 'Could not save your name.' } : { ok: true };
 }
 
-/** Sign out here, or (`everywhere`) on every device this account is signed in on. */
-export async function signOut(input: { scope: 'local' | 'global' }): Promise<ActionResult> {
-  const supabase = await getServerSupabase();
-  const scope = input.scope === 'global' ? 'global' : 'local';
-  await supabase?.auth.signOut({ scope });
-  return { ok: true };
-}
-
 /**
  * Delete the account and everything stored with it on the server (profile,
  * visit sessions and activity — the database removes them with the user).

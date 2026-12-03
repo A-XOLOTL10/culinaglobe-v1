@@ -4,6 +4,7 @@ import { Bookmark } from 'lucide-react';
 import { useKitchen } from '../KitchenProvider';
 import { track } from '@/features/activity/tracker';
 import { notify } from '@/features/notify/notify';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { cn } from '@/lib/utils';
 
 export interface SaveRecipeButtonProps {
@@ -21,9 +22,12 @@ export function SaveRecipeButton({
   variant = 'solid',
 }: SaveRecipeButtonProps) {
   const { isSaved, toggleSaved, isHydrated, isDegraded } = useKitchen();
+  const { requireAccount } = useAuth();
   const saved = isHydrated && isSaved(recipeSlug);
 
   function toggle() {
+    // Saving needs an account; signed-out visitors get the sign-up dialog.
+    if (!requireAccount('save')) return;
     track(saved ? 'dish_unsave' : 'dish_save', { dishSlug: recipeSlug });
     toggleSaved(recipeSlug);
     // One notification per dish: tapping again replaces it instead of stacking.
@@ -45,7 +49,7 @@ export function SaveRecipeButton({
         title: 'Saved',
         description: isDegraded
           ? `${recipeTitle} — this browser is blocking storage, so it will be forgotten when you close the tab.`
-          : `${recipeTitle} is in your saved recipes on this device.`,
+          : `${recipeTitle} is in your saved recipes, on all your devices.`,
         action: { label: 'View saved', href: '/saved' },
       });
     }
@@ -60,7 +64,7 @@ export function SaveRecipeButton({
       // Saved state is signalled by a filled icon AND the accessible name,
       // never by colour alone.
       aria-label={saved ? `Saved: ${recipeTitle}. Remove from saved.` : `Save ${recipeTitle}`}
-      title={saved ? 'Saved on this device' : 'Save on this device'}
+      title={saved ? 'Saved to your account' : 'Save to your account'}
       className={cn(
         'grid h-11 w-11 place-items-center rounded-full transition-all',
         variant === 'overlay'

@@ -9,7 +9,9 @@ import { saveConsent } from '@/features/consent/consentClient';
 import { clearFoodProfile } from '@/features/profile/deviceProfileStore';
 import { clearResume } from '@/features/resume/resumeStore';
 import { notify } from '@/features/notify/notify';
-import { deleteAccount, signOut, updateDisplayName } from '../actions';
+import { clearDeviceKitchen } from '@/features/kitchen/KitchenSync';
+import { getBrowserSupabase } from '../supabaseBrowser';
+import { deleteAccount, updateDisplayName } from '../actions';
 
 /** Sign out here, or on every device — with a confirmation either way. */
 export function SignOutButtons() {
@@ -18,7 +20,12 @@ export function SignOutButtons() {
 
   function run(scope: 'local' | 'global') {
     start(async () => {
-      await signOut({ scope });
+      // Signing out in the browser clears the session cookies and tells
+      // every open tab at once. The device's copy of the kitchen is cleared
+      // too — it is safe in the account, and the next person on a shared
+      // device must not see it.
+      await getBrowserSupabase()?.auth.signOut({ scope });
+      clearDeviceKitchen();
       notify({
         title: scope === 'global' ? 'Signed out on all devices' : 'Signed out',
         description:

@@ -88,7 +88,7 @@ export function ShoppingListView() {
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow text-mint">On this device</p>
+          <p className="eyebrow text-mint">Your account</p>
           <h1 className="display-italic mt-2 text-[clamp(2rem,4.5vw,2.8rem)] leading-tight">
             Shopping list
           </h1>

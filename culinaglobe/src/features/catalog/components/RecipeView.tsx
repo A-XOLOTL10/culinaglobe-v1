@@ -3,6 +3,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useRecipeResume } from '@/features/resume/useRecipeResume';
 import { notify } from '@/features/notify/notify';
+import { useAuth } from '@/features/auth/AuthProvider';
+import type { DishVideo } from '../data/dishVideo';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -38,14 +40,18 @@ const TABS: { id: Tab; label: string; icon: typeof Utensils }[] = [
 export function RecipeView({
   recipe,
   siblings,
+  video = null,
 }: {
   recipe: RecipeDetail;
   siblings: RecipeSummary[];
+  /** Approved YouTube tutorial for this dish, if any (dish_videos). */
+  video?: DishVideo | null;
 }) {
   const [tab, setTab] = useState<Tab>('ingredients');
   const [servings, setServings] = useState(recipe.servings);
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const { addItems, restoreList, shoppingItems } = useKitchen();
+  const { requireAccount } = useAuth();
   const rootRef = useRef<HTMLElement>(null);
 
   // "Continue where you left off": remember position on this device, and
@@ -102,6 +108,8 @@ export function RecipeView({
   }
 
   function addToList() {
+    // The shopping list belongs to an account; signed-out visitors get the dialog.
+    if (!requireAccount('list')) return;
     const before = shoppingItems;
     const alreadyListed = before.some((item) =>
       item.sources.some((s) => s.recipeSlug === recipe.slug),
@@ -398,6 +406,7 @@ export function RecipeView({
           <RecipeVideo
             title={recipe.title}
             {...(recipe.videoUrl ? { videoUrl: recipe.videoUrl } : {})}
+            dishVideo={video}
             startAt={videoStart}
             onProgress={onVideoProgress}
           />

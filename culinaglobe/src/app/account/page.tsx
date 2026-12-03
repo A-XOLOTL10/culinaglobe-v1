@@ -67,8 +67,8 @@ export default async function AccountPage() {
         <TrackingToggle initial={profile?.analytics_consent === true} />
         <p className="text-text-dim mt-3 text-[13px]">
           What we have recorded for you: {visits} {visits === 1 ? 'visit' : 'visits'},{' '}
-          {formatMinutes(minutes)} of active time. Your allergies, diet and saved recipes are only
-          on your devices — we never receive them.{' '}
+          {formatMinutes(minutes)} of active time. Your saved recipes and shopping list are in your
+          account; your allergies and health needs stay on your device — we never receive them.{' '}
           <Link href="/privacy" className="underline">
             Privacy Notice
           </Link>

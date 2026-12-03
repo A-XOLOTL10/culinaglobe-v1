@@ -23,6 +23,10 @@ describe('legal documents', () => {
       'cg_consent',
       'How long we keep',
       'Children',
+      // YouTube API Services Developer Policies, section III.A
+      'uses YouTube API Services',
+      'https://policies.google.com/privacy',
+      'https://www.youtube.com/t/terms',
     ]) {
       expect(privacy).toContain(must);
     }

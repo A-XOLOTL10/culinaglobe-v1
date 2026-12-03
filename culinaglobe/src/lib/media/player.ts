@@ -12,16 +12,51 @@ export const PLAYER_ORIGIN: Record<VideoProvider, string> = {
   vimeo: 'https://player.vimeo.com',
 };
 
+export interface PlayerOptions {
+  /**
+   * The viewer's language, e.g. "fr" or "pt-BR". YouTube then shows its
+   * player menus in that language and prefers captions in it (falling back
+   * to auto-translation, which the viewer can also pick in the ⚙ menu).
+   */
+  lang?: string;
+  /** Show captions from the start (otherwise the viewer turns them on with CC). */
+  captions?: boolean;
+}
+
+const LANG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
+
 /** Embed URL with the messaging API switched on and an optional start time. */
-export function playerUrl(embed: VideoEmbed, startSeconds = 0): string {
+export function playerUrl(embed: VideoEmbed, startSeconds = 0, opts: PlayerOptions = {}): string {
   const start = Math.max(0, Math.floor(startSeconds));
+  const lang = opts.lang && LANG.test(opts.lang) ? opts.lang : undefined;
   if (embed.provider === 'youtube') {
     const params = new URLSearchParams({ enablejsapi: '1', rel: '0', playsinline: '1' });
     if (start > 0) params.set('start', String(start));
+    if (lang) {
+      params.set('hl', lang);
+      params.set('cc_lang_pref', lang.split('-')[0]!);
+    }
+    if (opts.captions) params.set('cc_load_policy', '1');
     return `${embed.embedUrl}?${params}`;
   }
   // Vimeo takes the start time as a fragment.
-  return `${embed.embedUrl}?api=1&playsinline=1${start > 0 ? `#t=${start}s` : ''}`;
+  const extra = opts.captions && lang ? `&texttrack=${lang.split('-')[0]}` : '';
+  return `${embed.embedUrl}?api=1&playsinline=1${extra}${start > 0 ? `#t=${start}s` : ''}`;
+}
+
+/** Messages that jump the player to `seconds` and start playing. */
+export function seekMessages(provider: VideoProvider, seconds: number): string[] {
+  const s = Math.max(0, Math.floor(seconds));
+  if (provider === 'youtube') {
+    return [
+      JSON.stringify({ event: 'command', func: 'seekTo', args: [s, true] }),
+      JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
+    ];
+  }
+  return [
+    JSON.stringify({ method: 'setCurrentTime', value: s }),
+    JSON.stringify({ method: 'play' }),
+  ];
 }
 
 /** The message that asks the player to start reporting. */

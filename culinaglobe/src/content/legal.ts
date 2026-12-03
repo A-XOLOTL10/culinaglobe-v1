@@ -107,6 +107,7 @@ const TERMS: LegalDoc = {
       heading: '8. Videos and other websites',
       paragraphs: [
         'Some recipes include videos hosted by YouTube or Vimeo, and some pages link to other websites. Those services have their own terms and privacy policies, which apply when you use them. We are not responsible for their content or availability.',
+        'Tutorial videos from YouTube are made by independent creators, not by CulinaGlobe, and are shown through YouTube API Services. By watching a YouTube video on CulinaGlobe you agree to be bound by the YouTube Terms of Service (https://www.youtube.com/t/terms). A video’s method, ingredients or safety advice may differ from our written recipe; the allergen and health information on our recipe page applies to our written recipe only.',
       ],
     },
     {
@@ -243,7 +244,8 @@ const PRIVACY: LegalDoc = {
       bullets: [
         'You can browse and cook without an account. An account needs only an email address — there is no password.',
         'If you sign in with Google we receive your name, email address, profile picture and Google account ID — nothing else. We do not see your Google password, Gmail, contacts, Drive or YouTube history.',
-        'Your allergies, diet, health needs, saved recipes, shopping list and where you stopped in a recipe are stored only on your device. We never receive them.',
+        'Your saved recipes, shopping list and taste preferences are kept in your account, so they follow you to every device.',
+        'Your allergies, diet, health needs and where you stopped in a recipe are stored only on your device. We never receive them.',
         'We measure time on site and which dishes you open only if you press "Accept" on the cookie banner. You can turn this off at any time.',
         'We do not sell your personal data, and we never use health or allergy information for advertising.',
         'You can delete your account and everything we hold about it in one step, from your account page.',
@@ -267,6 +269,12 @@ const PRIVACY: LegalDoc = {
             'The one-time age question after your first sign-in',
             'To meet the minimum age for accounts in your country. We check your date of birth and then discard it — we do not store it',
             'Legal obligation',
+          ],
+          [
+            'Your kitchen: saved recipes, your shopping list, and taste preferences (favourite cuisines, spice level, cooking skill, units, whether to personalise)',
+            'You, when you use those features while signed in',
+            'To keep them in your account and show them on every device you sign in on',
+            'Contract',
           ],
           [
             'Activity (only if you accept): visit start and end, seconds you were active, pages and dishes viewed, dishes saved, how far you watched a video, what you typed in search, device type, operating system, browser, and country (worked out from your IP address — never your precise location)',
@@ -316,15 +324,15 @@ const PRIVACY: LegalDoc = {
       heading: '6. What stays only on your device',
       id: 'on-device',
       paragraphs: [
-        'These are stored in your browser’s own storage (local storage and IndexedDB) on the device you use. They are never sent to us, so we cannot see, share or lose them:',
+        'These are stored in your browser’s own storage (IndexedDB) on the device you use. They are never sent to us, so we cannot see, share or lose them:',
       ],
       bullets: [
-        'Your food profile: allergies, foods to avoid, diet, health-related food needs (for example pregnancy-safe or low-salt), favourite cuisines, spice level and cooking skill.',
-        'Saved recipes and your shopping list.',
+        'Your health-related food information: allergies, foods to avoid, diets (such as gluten-free or dairy-free, which can reveal a medical condition) and needs such as pregnancy-safe or low-salt. Setting these up requires an account, so only you can change them — but they never leave the device.',
         '"Continue where you left off" positions — how far you read or watched a recipe (stored compressed).',
       ],
       after: [
         'Because they are only on your device, they are not copied to your other devices, and clearing this site’s data in your browser deletes them. Deleting your account from a device also clears them on that device.',
+        'Your device also keeps a working copy of your saved recipes and shopping list, so they open instantly and work offline. It is removed from the device when you sign out.',
       ],
     },
     {
@@ -381,6 +389,7 @@ const PRIVACY: LegalDoc = {
       after: [
         'Google sign-in prompt: if you accepted cookies, or when you open the sign-in page, we load Google’s sign-in script from accounts.google.com so Google can offer "Continue as …". Google may read or set its own cookies under Google’s Privacy Policy.',
         'Videos: recipe videos are embedded from YouTube (in privacy-enhanced mode, which sets no cookies until you press play) or Vimeo. When you play one, YouTube (Google) or Vimeo receives your IP address and may set cookies under its own privacy policy.',
+        'CulinaGlobe uses YouTube API Services to find and show cooking tutorials. When you watch a YouTube video here, the YouTube Terms of Service (https://www.youtube.com/t/terms) and the Google Privacy Policy (https://policies.google.com/privacy) apply to that video. CulinaGlobe does not access, store or share any data from your YouTube or Google account through YouTube API Services; we only store public information about the videos themselves (title, channel, length, chapters), which we refresh or delete within 30 days.',
         'To change your choice, use "Measure my activity" on your account page, or clear this site’s cookies in your browser — the banner will ask again.',
       ],
     },
@@ -409,7 +418,7 @@ const PRIVACY: LegalDoc = {
           [
             'Supabase',
             'Database and sign-in (authentication)',
-            'Account details, age check result, activity (if you accepted)',
+            'Account details, age check result, saved recipes, shopping list, taste preferences, activity (if you accepted)',
           ],
           ['Vercel', 'Hosts the website', 'Technical logs (IP address, browser, pages requested)'],
           [
@@ -444,6 +453,10 @@ const PRIVACY: LegalDoc = {
         columns: ['Information', 'Kept for'],
         rows: [
           ['Account details and age check result', 'Until you delete your account'],
+          [
+            'Saved recipes, shopping list, taste preferences',
+            'Until you remove them, or delete your account',
+          ],
           ['Individual activity events (pages, dishes, videos, searches)', '180 days'],
           ['Visit totals (time on site) of signed-in users', 'Until you delete your account'],
           ['Visit totals of people not signed in', '400 days'],

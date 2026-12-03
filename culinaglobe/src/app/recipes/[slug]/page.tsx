@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getRepositories } from '@/lib/data/local/repositories';
 import { RecipeView } from '@/features/catalog/components/RecipeView';
+import { getDishVideo } from '@/features/catalog/data/dishVideo';
 import { recipeJsonLd } from '@/features/catalog/lib/recipeJsonLd';
 
 export const revalidate = 3600;
@@ -28,9 +29,10 @@ export default async function RecipePage(props: PageProps<'/recipes/[slug]'>) {
   const { slug } = await props.params;
   const repos = getRepositories();
 
-  const [recipeResult, siblingsResult] = await Promise.all([
+  const [recipeResult, siblingsResult, video] = await Promise.all([
     repos.recipes.getBySlug(slug),
     repos.recipes.siblingsInDishGroup(slug),
+    getDishVideo(slug),
   ]);
 
   if (!recipeResult.ok) notFound();
@@ -45,7 +47,11 @@ export default async function RecipePage(props: PageProps<'/recipes/[slug]'>) {
 
         dangerouslySetInnerHTML={{ __html: JSON.stringify(recipeJsonLd(recipe)) }}
       />
-      <RecipeView recipe={recipe} siblings={siblingsResult.ok ? siblingsResult.value : []} />
+      <RecipeView
+        recipe={recipe}
+        siblings={siblingsResult.ok ? siblingsResult.value : []}
+        video={video}
+      />
     </div>
   );
 }

@@ -11,7 +11,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:db": "node supabase/tests/accounts_and_activity.pglite.mjs",
+    "test:db": "node supabase/tests/accounts_and_activity.pglite.mjs && node supabase/tests/dish_videos.pglite.mjs && node supabase/tests/user_kitchen.pglite.mjs",
+    "videos:find": "tsx scripts/videos.ts find",
+    "videos:refresh": "tsx scripts/videos.ts refresh",
     "test:watch": "vitest",
     "validate:content": "tsx scripts/validate-content.ts"
   },

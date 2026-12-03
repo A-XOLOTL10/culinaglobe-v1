@@ -18,13 +18,12 @@ export function SavedView({ catalogue }: { catalogue: RecipeSummary[] }) {
   return (
     <div className="mx-auto max-w-[1400px] space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <header className="max-w-2xl">
-        <p className="eyebrow text-accent">On this device</p>
+        <p className="eyebrow text-accent">Your account</p>
         <h1 className="display-italic mt-2 text-[clamp(2rem,4.5vw,2.8rem)] leading-tight">
           Saved recipes
         </h1>
         <p className="text-text-muted mt-3 text-[15px] leading-relaxed">
-          Saved in this browser, on this device. There are no accounts yet, so clearing your browser
-          data clears this list — and it will not appear on your phone.
+          Saved to your account, so they are on every device you sign in on.
         </p>
       </header>
 

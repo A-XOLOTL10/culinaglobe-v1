@@ -4,6 +4,7 @@ import { ExternalLink } from 'lucide-react';
 import { getRepositories } from '@/lib/data/local/repositories';
 import { RouteModal } from '@/components/patterns/RouteModal';
 import { RecipeView } from '@/features/catalog/components/RecipeView';
+import { getDishVideo } from '@/features/catalog/data/dishVideo';
 
 /**
  * Clicking a recipe card from inside the app opens it here, over the grid the
@@ -15,9 +16,10 @@ export default async function RecipeModal(props: PageProps<'/recipes/[slug]'>) {
   const { slug } = await props.params;
   const repos = getRepositories();
 
-  const [recipeResult, siblingsResult] = await Promise.all([
+  const [recipeResult, siblingsResult, video] = await Promise.all([
     repos.recipes.getBySlug(slug),
     repos.recipes.siblingsInDishGroup(slug),
+    getDishVideo(slug),
   ]);
 
   if (!recipeResult.ok) notFound();
@@ -25,7 +27,11 @@ export default async function RecipeModal(props: PageProps<'/recipes/[slug]'>) {
 
   return (
     <RouteModal label={recipe.title}>
-      <RecipeView recipe={recipe} siblings={siblingsResult.ok ? siblingsResult.value : []} />
+      <RecipeView
+        recipe={recipe}
+        siblings={siblingsResult.ok ? siblingsResult.value : []}
+        video={video}
+      />
       <p className="border-line mt-8 border-t pt-5">
         <Link
           href={`/recipes/${recipe.slug}`}

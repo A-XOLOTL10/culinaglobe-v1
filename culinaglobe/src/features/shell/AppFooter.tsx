@@ -23,8 +23,8 @@ export function AppFooter({ cuisines }: { cuisines: Cuisine[] }) {
           </span>
           <p className="text-text-muted mt-4 max-w-sm text-[13.5px] leading-relaxed">
             {SITE.tagline} Recipes are written here, scaled with real units, and turned into one
-            shopping list. Your saved recipes, allergies and food profile stay on your device — we
-            never receive them.
+            shopping list. Your allergies and health needs stay on your device — we never receive
+            them.
           </p>
         </div>
 
