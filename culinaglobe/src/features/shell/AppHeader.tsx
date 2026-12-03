@@ -4,6 +4,7 @@ import { Search, Sparkles } from 'lucide-react';
 import { SITE } from '@/config/site';
 import { KitchenIndicators } from '@/features/kitchen/components/KitchenIndicators';
 import { FEATURES } from '@/config/features';
+import { AccountButton } from '@/features/auth/components/AccountButton';
 
 export function AppHeader() {
   return (
@@ -75,6 +76,7 @@ export function AppHeader() {
             </Link>
           ) : null}
           <KitchenIndicators />
+          {FEATURES.accounts !== 'off' ? <AccountButton /> : null}
         </div>
       </div>
       <span className="sr-only">{SITE.tagline}</span>

@@ -2,39 +2,73 @@
 
 import { Bookmark } from 'lucide-react';
 import { useKitchen } from '../KitchenProvider';
+import { track } from '@/features/activity/tracker';
+import { notify } from '@/features/notify/notify';
 import { cn } from '@/lib/utils';
 
 export interface SaveRecipeButtonProps {
   recipeSlug: string;
   recipeTitle: string;
+  /** The recipe's kitchen (cuisine theme key): colours the notification. */
+  kitchen?: string;
   variant?: 'overlay' | 'solid';
 }
 
 export function SaveRecipeButton({
   recipeSlug,
   recipeTitle,
+  kitchen,
   variant = 'solid',
 }: SaveRecipeButtonProps) {
-  const { isSaved, toggleSaved, isHydrated } = useKitchen();
+  const { isSaved, toggleSaved, isHydrated, isDegraded } = useKitchen();
   const saved = isHydrated && isSaved(recipeSlug);
+
+  function toggle() {
+    track(saved ? 'dish_unsave' : 'dish_save', { dishSlug: recipeSlug });
+    toggleSaved(recipeSlug);
+    // One notification per dish: tapping again replaces it instead of stacking.
+    const id = `save:${recipeSlug}`;
+    if (saved) {
+      notify({
+        id,
+        kitchen,
+        icon: 'unsaved',
+        title: 'Removed from saved',
+        description: recipeTitle,
+        action: { label: 'Undo', onClick: () => toggleSaved(recipeSlug) },
+      });
+    } else {
+      notify({
+        id,
+        kitchen,
+        icon: 'saved',
+        title: 'Saved',
+        description: isDegraded
+          ? `${recipeTitle} — this browser is blocking storage, so it will be forgotten when you close the tab.`
+          : `${recipeTitle} is in your saved recipes on this device.`,
+        action: { label: 'View saved', href: '/saved' },
+      });
+    }
+  }
 
   return (
     <button
       type="button"
-      onClick={() => toggleSaved(recipeSlug)}
+      onClick={toggle}
       aria-pressed={saved}
       aria-busy={!isHydrated}
       // Saved state is signalled by a filled icon AND the accessible name,
       // never by colour alone.
       aria-label={saved ? `Saved: ${recipeTitle}. Remove from saved.` : `Save ${recipeTitle}`}
-      title={saved ? 'Saved on this device. Sign in to sync — coming soon.' : 'Save on this device'}
+      title={saved ? 'Saved on this device' : 'Save on this device'}
       className={cn(
         'grid h-11 w-11 place-items-center rounded-full transition-all',
         variant === 'overlay'
           ? 'border border-white/10 bg-black/70 backdrop-blur-sm'
           : 'border-line bg-surface-2 border',
         saved
-          ? 'bg-accent text-text-on-accent border-transparent'
+          ? // The dish's kitchen colour (set by the surrounding data-cuisine).
+            'border-transparent bg-[var(--cuisine,var(--color-accent))] text-[#0b0b0b]'
           : 'text-text-muted hover:text-text',
       )}
     >

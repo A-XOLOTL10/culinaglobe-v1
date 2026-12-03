@@ -8,17 +8,27 @@ const isDev = process.env.NODE_ENV === 'development';
  * the wrong trade for a read-mostly recipe site.
  *
  * frame-src is the important line: the ONLY iframes the browser will load are
- * the two video providers lib/media/video can produce. When Supabase arrives,
- * add its project URL to connect-src and img-src.
+ * the two video providers lib/media/video can produce, plus Google's sign-in
+ * prompt. connect-src allows this project's Supabase (auth + database) and
+ * nothing else external; Google's sign-in script is the only outside script.
  */
+const supabaseOrigin = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').origin;
+  } catch {
+    return '';
+  }
+})();
+const GOOGLE_GSI = 'https://accounts.google.com/gsi/';
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
-  "style-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline' ${GOOGLE_GSI}client${isDev ? " 'unsafe-eval'" : ''}`,
+  `style-src 'self' 'unsafe-inline' ${GOOGLE_GSI}style`,
   "img-src 'self' blob: data: https:",
   "font-src 'self'",
-  `connect-src 'self'${isDev ? ' ws: wss:' : ''}`,
-  'frame-src https://www.youtube-nocookie.com https://player.vimeo.com',
+  `connect-src 'self' ${supabaseOrigin} ${GOOGLE_GSI}${isDev ? ' ws: wss:' : ''}`,
+  'frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://accounts.google.com',
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -41,6 +51,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
+  },
+  async redirects() {
+    // Legal pages moved from /legal/<slug> to /<slug>. Permanent, so search
+    // engines and the Google Cloud consent screen links follow along.
+    return [{ source: '/legal/:slug', destination: '/:slug', permanent: true }];
   },
 };
 

@@ -23,6 +23,8 @@ interface KitchenContextValue {
   removeRecipeItems: (recipeSlug: string) => void;
   toggleItem: (id: string) => void;
   clearList: () => void;
+  /** Put the list back exactly as it was — the Undo in notifications. */
+  restoreList: (items: GuestShoppingItem[]) => void;
 }
 
 const KitchenContext = createContext<KitchenContextValue | null>(null);
@@ -83,6 +85,10 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
     guest.write((s) => ({ ...s, shoppingItems: [] }));
   }, []);
 
+  const restoreList = useCallback((items: GuestShoppingItem[]) => {
+    guest.write((s) => ({ ...s, shoppingItems: items }));
+  }, []);
+
   const value = useMemo<KitchenContextValue>(
     () => ({
       isHydrated,
@@ -95,6 +101,7 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
       removeRecipeItems,
       toggleItem,
       clearList,
+      restoreList,
     }),
     [
       isHydrated,
@@ -106,6 +113,7 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
       removeRecipeItems,
       toggleItem,
       clearList,
+      restoreList,
     ],
   );
 

@@ -39,6 +39,12 @@ export const GuestShoppingItemSchema = z.object({
       z.object({
         recipeSlug: slug,
         recipeTitle: shortText,
+        /** The recipe's kitchen (theme key), so list notifications use its colour. */
+        cuisineKey: z
+          .string()
+          .max(40)
+          .regex(/^[a-z0-9-]+$/)
+          .optional(),
         servings: z.number().int().min(1).max(500),
         contributed: amount.optional(),
       }),

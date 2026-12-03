@@ -23,7 +23,8 @@ export function AppFooter({ cuisines }: { cuisines: Cuisine[] }) {
           </span>
           <p className="text-text-muted mt-4 max-w-sm text-[13.5px] leading-relaxed">
             {SITE.tagline} Recipes are written here, scaled with real units, and turned into one
-            shopping list. No accounts yet — everything you save stays on your device.
+            shopping list. Your saved recipes, allergies and food profile stay on your device — we
+            never receive them.
           </p>
         </div>
 
@@ -75,7 +76,7 @@ export function AppFooter({ cuisines }: { cuisines: Cuisine[] }) {
           {LEGAL_DOCS.map((doc) => (
             <li key={doc.slug}>
               <Link
-                href={`/legal/${doc.slug}`}
+                href={`/${doc.slug}`}
                 className="text-text-muted hover:text-accent text-[12.5px] transition-colors"
               >
                 {doc.title}

@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import { Info, ShoppingBag, Trash2, X } from 'lucide-react';
 import { useKitchen } from '../KitchenProvider';
+import { notify } from '@/features/notify/notify';
 import { aisleLabel, aisleRank } from '@/lib/grocery/aisles';
 import { formatQuantity, UNIT_LABEL } from '@/lib/units/format';
 import type { GuestShoppingItem } from '@/lib/data/guest/guestStore';
@@ -21,8 +22,42 @@ function amountOf(item: GuestShoppingItem): string | null {
 }
 
 export function ShoppingListView() {
-  const { shoppingItems, isHydrated, isDegraded, toggleItem, removeRecipeItems, clearList } =
-    useKitchen();
+  const {
+    shoppingItems,
+    isHydrated,
+    isDegraded,
+    toggleItem,
+    removeRecipeItems,
+    clearList,
+    restoreList,
+  } = useKitchen();
+
+  // Both removals are one tap — so both can be undone from the notification.
+  function clearAll() {
+    const before = shoppingItems;
+    clearList();
+    notify({
+      id: 'list:clear',
+      icon: 'removed',
+      title: 'Shopping list cleared',
+      description: `${before.length} ${before.length === 1 ? 'item' : 'items'} removed.`,
+      action: { label: 'Undo', onClick: () => restoreList(before) },
+    });
+  }
+
+  function removeDish(slug: string, title: string) {
+    const before = shoppingItems;
+    const kitchen = before.flatMap((i) => i.sources).find((s) => s.recipeSlug === slug)?.cuisineKey;
+    removeRecipeItems(slug);
+    notify({
+      id: `list:remove:${slug}`,
+      ...(kitchen ? { kitchen } : {}),
+      icon: 'removed',
+      title: 'Removed from your list',
+      description: `The ingredients for ${title}.`,
+      action: { label: 'Undo', onClick: () => restoreList(before) },
+    });
+  }
 
   const byAisle = useMemo(() => {
     const map = new Map<string, GuestShoppingItem[]>();
@@ -66,7 +101,7 @@ export function ShoppingListView() {
         {isHydrated && shoppingItems.length > 0 ? (
           <button
             type="button"
-            onClick={clearList}
+            onClick={clearAll}
             className="border-line bg-surface-2 text-text-muted hover:border-danger/40 hover:text-danger inline-flex h-10 shrink-0 items-center gap-2 rounded-(--radius-sm) border px-4 text-[13.5px] transition-colors"
           >
             <Trash2 size={15} aria-hidden />
@@ -122,7 +157,7 @@ export function ShoppingListView() {
                   </Link>
                   <button
                     type="button"
-                    onClick={() => removeRecipeItems(slug)}
+                    onClick={() => removeDish(slug, title)}
                     aria-label={`Remove ${title} from the shopping list`}
                     className="text-text-dim hover:bg-danger-soft hover:text-danger grid h-6 w-6 place-items-center rounded-full transition-colors"
                   >

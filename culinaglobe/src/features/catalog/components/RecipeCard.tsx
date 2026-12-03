@@ -55,6 +55,7 @@ export function RecipeCard({ recipe, className }: { recipe: RecipeSummary; class
             <SaveRecipeButton
               recipeSlug={recipe.slug}
               recipeTitle={recipe.title}
+              kitchen={recipe.cuisine.themeKey}
               variant="overlay"
             />
           </div>

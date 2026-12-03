@@ -266,3 +266,29 @@
     transform: none;
   }
 }
+
+/* Notifications take the colour of the kitchen they are about
+   (features/notify). With no kitchen they use the site accent; errors are
+   always the danger colour. */
+.cg-toast {
+  --toast-color: var(--cuisine, var(--color-accent));
+  border-left-color: var(--toast-color);
+}
+.cg-toast[data-tone='error'] {
+  --toast-color: var(--color-danger);
+}
+.cg-toast-icon {
+  color: var(--toast-color);
+  background: color-mix(in oklab, var(--toast-color) 16%, transparent);
+}
+.cg-toast-action {
+  background: var(--toast-color);
+  color: #0b0b0b;
+}
+.cg-toast-action:hover {
+  filter: brightness(1.1);
+}
+.cg-toast-action:focus-visible {
+  outline: 2px solid var(--toast-color);
+  outline-offset: 2px;
+}

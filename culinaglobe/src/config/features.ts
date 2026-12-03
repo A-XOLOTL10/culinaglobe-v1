@@ -16,7 +16,7 @@ export const FEATURES: Record<FeatureKey, FeatureState> = {
   video: 'preview', // player shows only where a recipe has a video URL
   aiStudio: 'preview', // modal shell, coming-soon state (V3)
   aiChef: 'preview', // modal shell, coming-soon state (V3)
-  accounts: 'off', // V2
+  accounts: 'on', // Supabase Auth: Google, Apple (when enabled), email code
 };
 
 export function isEnabled(key: FeatureKey): boolean {

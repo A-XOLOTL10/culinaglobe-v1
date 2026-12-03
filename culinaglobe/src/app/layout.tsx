@@ -3,6 +3,12 @@ import { SITE } from '@/config/site';
 import { AppHeader } from '@/features/shell/AppHeader';
 import { AppFooter } from '@/features/shell/AppFooter';
 import { KitchenProvider } from '@/features/kitchen/KitchenProvider';
+import { BackButton } from '@/features/shell/BackButton';
+import { NotificationHost } from '@/features/notify/NotificationHost';
+import { ConsentBanner } from '@/features/consent/ConsentBanner';
+import { ActivityTracker } from '@/features/activity/ActivityTracker';
+import { ContinuePrompt } from '@/features/resume/ContinuePrompt';
+import { GoogleOneTap } from '@/features/auth/components/GoogleOneTap';
 import { getRepositories } from '@/lib/data/local/repositories';
 
 // Fonts are self-hosted rather than fetched from Google. One less third-party
@@ -48,10 +54,18 @@ export default async function RootLayout({
         <KitchenProvider>
           <AppHeader />
           <main id="main" className="relative z-[1]">
+            <BackButton />
             {children}
           </main>
           {modal}
           <AppFooter cuisines={cuisines} />
+          {/* Client-only helpers. None of them renders on the server, so
+              pages stay static and fast. */}
+          <NotificationHost />
+          <ContinuePrompt />
+          <ConsentBanner />
+          <ActivityTracker />
+          <GoogleOneTap />
         </KitchenProvider>
       </body>
     </html>

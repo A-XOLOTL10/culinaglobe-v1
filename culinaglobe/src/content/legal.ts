@@ -18,8 +18,13 @@
 
 export interface LegalSection {
   heading: string;
+  /** Anchor for links such as /privacy#cookies. Defaults to s1, s2, … */
+  id?: string;
   paragraphs: string[];
   bullets?: string[];
+  table?: { columns: string[]; rows: string[][] };
+  /** Paragraphs shown after the bullets / table. */
+  after?: string[];
 }
 
 export interface LegalDoc {
@@ -32,6 +37,7 @@ export interface LegalDoc {
 }
 
 const LAST_UPDATED = '2026-11-18';
+const ACCOUNTS_UPDATED = '2026-12-02';
 const CONTACT = 'hello@culinaglobe.com';
 
 const TERMS: LegalDoc = {
@@ -40,7 +46,7 @@ const TERMS: LegalDoc = {
   summary:
     'The rules for using CulinaGlobe — including the fact that you cook at your own risk and that our ingredient and allergen information is general guidance, not a guarantee.',
   status: 'draft',
-  lastUpdated: LAST_UPDATED,
+  lastUpdated: ACCOUNTS_UPDATED,
   sections: [
     {
       heading: '1. About these terms',
@@ -52,6 +58,18 @@ const TERMS: LegalDoc = {
       heading: '2. What CulinaGlobe is',
       paragraphs: [
         'CulinaGlobe publishes recipes for popular and special dishes from around the world, with cultural context, portion scaling, shopping lists, ingredient substitutes and — as they become available — chef videos, and listings of partner restaurants and stores. It is an information service. We do not prepare, sell or deliver food.',
+      ],
+    },
+    {
+      heading: '2A. Your account',
+      id: 'accounts',
+      paragraphs: [
+        'You can use most of CulinaGlobe without an account. To create one you sign in with Google, with Apple (where offered) or with a one-time code sent to your email. There is no CulinaGlobe password.',
+        'You must be at least the minimum age for an account in your country (never under 12; for example 13 in the United States and United Kingdom, 16 in some EU countries and 18 in Nigeria). We ask your date of birth once to check this and do not keep it. If you are under the minimum age, the account is deleted straight away, and you can still browse and cook without one.',
+        'Keep access to your email or sign-in account secure — anyone who can read your email or use your Google or Apple account can sign in as you. Tell us at ' +
+          CONTACT +
+          ' if you think someone else has used your account.',
+        'You can delete your account at any time from the account page; deletion is immediate and permanent. We may suspend or close an account that breaks these terms, is used to harm others or the service, or was created by someone under the minimum age.',
       ],
     },
     {
@@ -207,45 +225,289 @@ const PRIVACY: LegalDoc = {
   slug: 'privacy',
   title: 'Privacy Notice',
   summary:
-    'What personal data CulinaGlobe handles today. Today that is almost nothing — this notice will be updated before accounts, comments or partner features launch.',
+    'What CulinaGlobe collects, why, where it is stored, who it is shared with, how long we keep it, and how to delete it — including exactly what we receive when you sign in with Google. Your allergies and health information never leave your device.',
   status: 'draft',
-  lastUpdated: LAST_UPDATED,
+  lastUpdated: ACCOUNTS_UPDATED,
   sections: [
     {
-      heading: 'Who we are',
+      heading: '1. Who we are',
+      id: 'who-we-are',
       paragraphs: [
-        `[legal entity name], [registered address], is responsible for personal data processed by CulinaGlobe. Contact: ${CONTACT}.`,
+        `CulinaGlobe ("we", "us") is a recipe website for popular and special dishes from around the world. [Legal entity name], [registered address], is the controller responsible for the personal data described here. Contact us about privacy at ${CONTACT}.`,
       ],
     },
     {
-      heading: 'What we collect today',
-      paragraphs: [
-        'CulinaGlobe has no accounts yet. Your saved recipes and shopping list are stored only in your browser, on your device ("local storage"). We cannot see them. You can delete them at any time by clearing this site’s data in your browser settings.',
-        'Like every website, our hosting provider records technical information — your IP address, browser type and the pages requested — to keep the service secure and working. [Retention period to be confirmed with the hosting provider.]',
+      heading: '2. The short version',
+      id: 'summary',
+      paragraphs: [],
+      bullets: [
+        'You can browse and cook without an account. An account needs only an email address — there is no password.',
+        'If you sign in with Google we receive your name, email address, profile picture and Google account ID — nothing else. We do not see your Google password, Gmail, contacts, Drive or YouTube history.',
+        'Your allergies, diet, health needs, saved recipes, shopping list and where you stopped in a recipe are stored only on your device. We never receive them.',
+        'We measure time on site and which dishes you open only if you press "Accept" on the cookie banner. You can turn this off at any time.',
+        'We do not sell your personal data, and we never use health or allergy information for advertising.',
+        'You can delete your account and everything we hold about it in one step, from your account page.',
       ],
     },
     {
-      heading: 'Cookies and embedded videos',
-      paragraphs: [
-        'We do not set advertising or analytics cookies. Some recipes embed videos from YouTube or Vimeo. We use YouTube’s privacy-enhanced mode, which does not set cookies until you play a video. When you play one, YouTube (Google) or Vimeo receives your IP address and may set cookies under its own privacy policy.',
+      heading: '3. What we collect and why',
+      id: 'what-we-collect',
+      paragraphs: [],
+      table: {
+        columns: ['Information', 'Where it comes from', 'Why we use it', 'Legal basis'],
+        rows: [
+          [
+            'Account details: email address, name, profile picture link, and the ID of your Google or Apple account',
+            'You, or Google / Apple when you sign in with them',
+            'To create your account, sign you in, and show your name and picture on your account page',
+            'Contract (providing the account you asked for)',
+          ],
+          [
+            'Age check result: that you passed, when, the minimum age applied, and your country',
+            'The one-time age question after your first sign-in',
+            'To meet the minimum age for accounts in your country. We check your date of birth and then discard it — we do not store it',
+            'Legal obligation',
+          ],
+          [
+            'Activity (only if you accept): visit start and end, seconds you were active, pages and dishes viewed, dishes saved, how far you watched a video, what you typed in search, device type, operating system, browser, and country (worked out from your IP address — never your precise location)',
+            'Your browser, while you use CulinaGlobe',
+            'To understand what people cook and improve the site; to show each signed-in user their own activity; later, to measure and keep ads relevant (see section 9)',
+            'Consent — withdraw it any time',
+          ],
+          [
+            'Technical logs: IP address, browser type, pages requested, errors',
+            'Your browser, recorded by our hosting provider',
+            'To keep the service working and secure, and to stop abuse',
+            'Legitimate interests (security)',
+          ],
+          ['Messages you send us', 'You', 'To answer you', 'Legitimate interests / contract'],
+        ],
+      },
+      after: [
+        'We do not collect passwords, payment details, precise location, your contacts, or any health, allergy or diet information.',
       ],
     },
     {
-      heading: 'Your rights',
+      heading: '4. Signing in with Google — how we use Google user data',
+      id: 'google',
       paragraphs: [
-        'Depending on where you live — for example under the Nigeria Data Protection Act 2023, the EU or UK GDPR, or Californian law — you may have the right to access, correct or delete personal data we hold about you, to object to its use, and to complain to your data-protection authority (in Nigeria, the Nigeria Data Protection Commission).',
+        'When you choose "Continue with Google", or tap the Google sign-in prompt ("One Tap"), Google asks your permission and then shares with CulinaGlobe only the basic profile information covered by the "openid", "email" and "profile" permissions: your name, email address, whether Google has verified that email, your profile picture, and your Google account ID. We do not request any other Google data.',
+      ],
+      bullets: [
+        'Access: we receive this information once at each sign-in, through our authentication provider, Supabase.',
+        'Use: only to create your CulinaGlobe account, sign you in, keep your account secure, and show your name and picture to you on your account page. We do not use Google user data for advertising, we do not sell it, and we do not use it to train artificial-intelligence models.',
+        'Storage: it is stored in our Supabase authentication database (section 10), protected as described in section 13, and kept until you delete your account.',
+        'Sharing: we do not share or transfer Google user data with anyone, except the service providers that host CulinaGlobe for us (Supabase, Vercel) and where the law requires it.',
+        'Deletion: delete your account from your account page and your Google user data is deleted from our systems at once. You can also remove CulinaGlobe’s access at any time at myaccount.google.com/connections.',
+      ],
+      after: [
+        'CulinaGlobe’s use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.',
       ],
     },
     {
-      heading: 'Children',
+      heading: '5. Signing in with Apple or an email code',
+      id: 'apple-and-email',
       paragraphs: [
-        'CulinaGlobe is not directed at children under 13. When accounts launch we will apply the minimum age required in each country.',
+        'Where "Sign in with Apple" is offered, Apple shares your name (the first time only) and either your email address or a private relay address Apple creates for you. We use them in the same limited way as Google data above.',
+        'If you sign in with your email, we send a one-time code to that address through our email delivery provider. The code expires after a short time and can only be used once.',
       ],
     },
     {
-      heading: 'Changes',
+      heading: '6. What stays only on your device',
+      id: 'on-device',
       paragraphs: [
-        'Before we launch accounts, comments, photo uploads, chef profiles or partner listings, we will update this notice to explain exactly what we collect, why, how long we keep it, and who we share it with.',
+        'These are stored in your browser’s own storage (local storage and IndexedDB) on the device you use. They are never sent to us, so we cannot see, share or lose them:',
+      ],
+      bullets: [
+        'Your food profile: allergies, foods to avoid, diet, health-related food needs (for example pregnancy-safe or low-salt), favourite cuisines, spice level and cooking skill.',
+        'Saved recipes and your shopping list.',
+        '"Continue where you left off" positions — how far you read or watched a recipe (stored compressed).',
+      ],
+      after: [
+        'Because they are only on your device, they are not copied to your other devices, and clearing this site’s data in your browser deletes them. Deleting your account from a device also clears them on that device.',
+      ],
+    },
+    {
+      heading: '7. How we use information',
+      id: 'how-we-use',
+      paragraphs: [],
+      bullets: [
+        'To provide CulinaGlobe and your account, and to keep you signed in.',
+        'To apply the minimum age for accounts in your country.',
+        'With your consent, to measure how CulinaGlobe is used and improve it — for example which dishes people open and how long they spend cooking along.',
+        'To keep the service secure, prevent abuse and fix problems.',
+        'To meet legal obligations and respond to lawful requests.',
+      ],
+      after: [
+        'We do not make decisions about you that have legal or similarly significant effects using automated processing.',
+      ],
+    },
+    {
+      heading: '8. Cookies and similar technologies',
+      id: 'cookies',
+      paragraphs: [
+        'Essential cookies keep you signed in and remember your cookie choice; the site cannot work without them, so they are always on. Analytics cookies are set only after you press "Accept".',
+      ],
+      table: {
+        columns: ['Name', 'What it does', 'Type', 'How long'],
+        rows: [
+          [
+            'sb-…-auth-token',
+            'Keeps you signed in (holds your sign-in session)',
+            'Essential',
+            'Until you sign out; renewed while you use the site',
+          ],
+          [
+            'sb-…-code-verifier',
+            'Protects a Google or Apple sign-in while it is in progress',
+            'Essential',
+            'A few minutes',
+          ],
+          ['cg_consent', 'Remembers your cookie choice', 'Essential', '12 months'],
+          [
+            'cg_vid',
+            'A random visitor ID, so visits from the same browser can be counted together',
+            'Analytics (only after "Accept")',
+            '13 months',
+          ],
+          [
+            'cg_sid',
+            'Groups one visit together for time-on-site',
+            'Analytics (only after "Accept")',
+            '30 minutes after your last activity',
+          ],
+        ],
+      },
+      after: [
+        'Google sign-in prompt: if you accepted cookies, or when you open the sign-in page, we load Google’s sign-in script from accounts.google.com so Google can offer "Continue as …". Google may read or set its own cookies under Google’s Privacy Policy.',
+        'Videos: recipe videos are embedded from YouTube (in privacy-enhanced mode, which sets no cookies until you press play) or Vimeo. When you play one, YouTube (Google) or Vimeo receives your IP address and may set cookies under its own privacy policy.',
+        'To change your choice, use "Measure my activity" on your account page, or clear this site’s cookies in your browser — the banner will ask again.',
+      ],
+    },
+    {
+      heading: '9. Advertising',
+      id: 'advertising',
+      paragraphs: [
+        'CulinaGlobe does not show ads yet. We plan to show ads from food and ingredient brands, chosen by the country you browse from and by the dish on screen. When we do:',
+      ],
+      bullets: [
+        'Health, allergy and diet information will never be used to choose ads — it never leaves your device.',
+        'Activity data will be used to measure and tailor ads only if you have accepted analytics cookies.',
+        'Advertisers will receive only totals (for example "1,200 people saw this ad in Ghana"), never your name, email or individual activity.',
+        'We will update this notice, and ask again where the law requires, before ads start.',
+      ],
+    },
+    {
+      heading: '10. Who we share information with',
+      id: 'sharing',
+      paragraphs: [
+        'We do not sell or rent personal data. We share it only with service providers that run CulinaGlobe for us, under contracts that let them use it only on our instructions:',
+      ],
+      table: {
+        columns: ['Provider', 'What they do for us', 'What they handle'],
+        rows: [
+          [
+            'Supabase',
+            'Database and sign-in (authentication)',
+            'Account details, age check result, activity (if you accepted)',
+          ],
+          ['Vercel', 'Hosts the website', 'Technical logs (IP address, browser, pages requested)'],
+          [
+            'Google / Apple',
+            'Sign-in, only if you choose them',
+            'They already hold your account; they learn that you signed in to CulinaGlobe',
+          ],
+          ['[Email delivery provider]', 'Sends sign-in codes', 'Your email address'],
+          [
+            'YouTube / Vimeo',
+            'Play recipe videos, only when you press play',
+            'IP address, their own cookies',
+          ],
+        ],
+      },
+      after: [
+        'We may also disclose information if the law requires it, to protect people’s safety or our legal rights, or as part of a merger or sale of CulinaGlobe (in which case this notice would continue to apply).',
+      ],
+    },
+    {
+      heading: '11. International transfers',
+      id: 'transfers',
+      paragraphs: [
+        'Our providers may process data outside your country, including in the European Union and the United States [Supabase project region to be confirmed]. Where data protection law requires, these transfers are covered by appropriate safeguards such as the providers’ data processing agreements and standard contractual clauses.',
+      ],
+    },
+    {
+      heading: '12. How long we keep information',
+      id: 'retention',
+      paragraphs: [],
+      table: {
+        columns: ['Information', 'Kept for'],
+        rows: [
+          ['Account details and age check result', 'Until you delete your account'],
+          ['Individual activity events (pages, dishes, videos, searches)', '180 days'],
+          ['Visit totals (time on site) of signed-in users', 'Until you delete your account'],
+          ['Visit totals of people not signed in', '400 days'],
+          ['Hosting logs', '[As set by Vercel — to be confirmed]'],
+          ['Messages to us', 'Up to 2 years after the conversation ends'],
+        ],
+      },
+      after: [
+        'When you delete your account, your profile, visit totals and activity are deleted immediately. Backups held by our providers are overwritten on their normal cycle.',
+      ],
+    },
+    {
+      heading: '13. How we protect information',
+      id: 'security',
+      paragraphs: [],
+      bullets: [
+        'Everything is sent over encrypted connections (HTTPS).',
+        'There are no passwords to steal: sign-in uses Google, Apple or a one-time email code that expires.',
+        'Sign-in uses PKCE and one-time nonces, so intercepted sign-in links or tokens cannot be reused.',
+        'Our database enforces row-level security: each signed-in person can read only their own records, and analytics records can be written only by our server.',
+        'Secret keys live only on our servers, never in the website code sent to your browser; analytics cookies cannot be read by page scripts.',
+        'Only the people who run CulinaGlobe can see the admin reports, and only through our provider’s secured dashboard.',
+      ],
+      after: [
+        'No system is perfectly secure. If a breach affects your personal data, we will tell you and the relevant authority as the law requires.',
+      ],
+    },
+    {
+      heading: '14. Your rights and choices',
+      id: 'your-rights',
+      paragraphs: [
+        'Depending on where you live — for example under the Nigeria Data Protection Act 2023, the EU or UK GDPR, or Californian law — you have the right to:',
+      ],
+      bullets: [
+        'Access your data — your account page shows what we have recorded; email us for a full copy.',
+        'Correct it — change your name on your account page, or ask us.',
+        'Delete it — use "Delete my account" on your account page; it takes effect immediately.',
+        'Withdraw consent to activity measurement at any time, using "Measure my activity" on your account page.',
+        'Object to or restrict how we use your data, and receive it in a portable format.',
+        `Complain to a data protection authority — in Nigeria, the Nigeria Data Protection Commission (NDPC); in the UK, the ICO; in the EU, your local authority. We would appreciate the chance to help first at ${CONTACT}.`,
+      ],
+      after: [
+        'We answer requests within one month and may ask you to confirm the request from your account’s email address.',
+      ],
+    },
+    {
+      heading: '15. Children',
+      id: 'children',
+      paragraphs: [
+        'CulinaGlobe accounts are only for people who have reached the minimum age in their country — never under 12; for example 13 in the United States and the United Kingdom, 16 in some EU countries and 18 in Nigeria. If someone under that age tries to sign up, the account is deleted immediately and we keep nothing about them. Anyone can browse and cook without an account. If you believe a child has an account, contact us and we will delete it.',
+      ],
+    },
+    {
+      heading: '16. Changes to this notice',
+      id: 'changes',
+      paragraphs: [
+        'We will update this notice when we change what we collect or how we use it — for example before ads, comments, photo uploads or chef profiles launch. The date at the top shows the latest version. If a change is significant we will tell you on the site or by email before it applies.',
+      ],
+    },
+    {
+      heading: '17. Contact',
+      id: 'contact',
+      paragraphs: [
+        `Privacy questions and requests: ${CONTACT}. Post: [legal entity name], [registered address].`,
       ],
     },
   ],

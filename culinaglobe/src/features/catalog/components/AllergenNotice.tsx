@@ -37,7 +37,7 @@ export function AllergenNotice({ allergens }: { allergens: AllergenKey[] }) {
       </h2>
       <p className="text-text-muted mt-2 text-[12.5px] leading-relaxed">
         {ALLERGEN_DISCLAIMER}{' '}
-        <Link href="/legal/health-and-allergens" className="hover:text-accent underline">
+        <Link href="/health-and-allergens" className="hover:text-accent underline">
           Health &amp; Allergy notice
         </Link>
       </p>

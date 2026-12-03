@@ -31,7 +31,7 @@ export function HealthNotice({ cautions }: { cautions: HealthCautionKey[] }) {
       </ul>
       <p className="text-text-dim mt-3 text-[12px]">
         General food-safety information, not medical advice.{' '}
-        <Link href="/legal/health-and-allergens" className="hover:text-accent underline">
+        <Link href="/health-and-allergens" className="hover:text-accent underline">
           Read the Health &amp; Allergy notice
         </Link>
         .

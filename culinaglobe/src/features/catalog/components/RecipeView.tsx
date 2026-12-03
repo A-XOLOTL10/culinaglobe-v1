@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useRecipeResume } from '@/features/resume/useRecipeResume';
+import { notify } from '@/features/notify/notify';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -43,7 +45,26 @@ export function RecipeView({
   const [tab, setTab] = useState<Tab>('ingredients');
   const [servings, setServings] = useState(recipe.servings);
   const [checked, setChecked] = useState<Set<string>>(new Set());
-  const { addItems } = useKitchen();
+  const { addItems, restoreList, shoppingItems } = useKitchen();
+  const rootRef = useRef<HTMLElement>(null);
+
+  // "Continue where you left off": remember position on this device, and
+  // resume it when arriving from the prompt.
+  const resumeInfo = useMemo(
+    () => ({
+      slug: recipe.slug,
+      title: recipe.title,
+      ...(recipe.heroImageUrl ? { imageUrl: recipe.heroImageUrl } : {}),
+      cuisineKey: recipe.cuisine.themeKey,
+      stepCount: recipe.instructions.length,
+    }),
+    [recipe],
+  );
+  const openMethod = useCallback(() => setTab('method'), []);
+  const { videoStart, onVideoProgress } = useRecipeResume(resumeInfo, rootRef, {
+    tab,
+    openMethod,
+  });
 
   const scaled = useMemo(() => scaleRecipe(recipe, servings), [recipe, servings]);
 
@@ -81,38 +102,56 @@ export function RecipeView({
   }
 
   function addToList() {
-    addItems(
-      scaled.ingredients
-        .filter((line) => line.ingredient)
-        .map((line) => ({
-          id: `${recipe.slug}:${line.id}`,
-          ingredientSlug: line.ingredient!.slug,
-          displayName: line.ingredient!.name,
-          ...(line.isQualitative
-            ? { qualitativeText: line.qualitativeText ?? 'to taste' }
-            : {
-                quantity: line.scaledQuantity ?? line.quantity ?? 0,
-                unit: line.unit ?? '',
-              }),
-          isChecked: false,
-          aisle: line.ingredient!.category,
-          ...(line.ingredient!.substitutes.length > 0
-            ? { alternatives: line.ingredient!.substitutes.map((s) => s.name).slice(0, 5) }
-            : {}),
-          sources: [
-            {
-              recipeSlug: recipe.slug,
-              recipeTitle: recipe.title,
-              servings,
-              contributed: line.scaledQuantity ?? line.quantity ?? 0,
-            },
-          ],
-        })),
+    const before = shoppingItems;
+    const alreadyListed = before.some((item) =>
+      item.sources.some((s) => s.recipeSlug === recipe.slug),
     );
+    const lines = scaled.ingredients.filter((line) => line.ingredient);
+    addItems(
+      lines.map((line) => ({
+        id: `${recipe.slug}:${line.id}`,
+        ingredientSlug: line.ingredient!.slug,
+        displayName: line.ingredient!.name,
+        ...(line.isQualitative
+          ? { qualitativeText: line.qualitativeText ?? 'to taste' }
+          : {
+              quantity: line.scaledQuantity ?? line.quantity ?? 0,
+              unit: line.unit ?? '',
+            }),
+        isChecked: false,
+        aisle: line.ingredient!.category,
+        ...(line.ingredient!.substitutes.length > 0
+          ? { alternatives: line.ingredient!.substitutes.map((s) => s.name).slice(0, 5) }
+          : {}),
+        sources: [
+          {
+            recipeSlug: recipe.slug,
+            recipeTitle: recipe.title,
+            cuisineKey: recipe.cuisine.themeKey,
+            servings,
+            contributed: line.scaledQuantity ?? line.quantity ?? 0,
+          },
+        ],
+      })),
+    );
+    // Adding the same dish twice adds its quantities again — say so, and
+    // make it one tap to undo if that was a mistake.
+    notify({
+      id: `list:${recipe.slug}`,
+      kitchen: recipe.cuisine.themeKey,
+      icon: 'list',
+      title: alreadyListed ? 'Added again — quantities increased' : 'Added to your shopping list',
+      description: `${lines.length} ${lines.length === 1 ? 'ingredient' : 'ingredients'} for ${servings} ${
+        servings === 1 ? 'serving' : 'servings'
+      } of ${recipe.title}.`,
+      action: alreadyListed
+        ? { label: 'Undo', onClick: () => restoreList(before) }
+        : { label: 'Open list', href: '/shopping-list' },
+    });
   }
 
   return (
-    <article data-cuisine={recipe.cuisine.themeKey} className="space-y-6">
+    <article ref={rootRef} data-cuisine={recipe.cuisine.themeKey} className="space-y-6">
       {/* Header */}
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -134,7 +173,11 @@ export function RecipeView({
           </p>
         </div>
         <div className="shrink-0">
-          <SaveRecipeButton recipeSlug={recipe.slug} recipeTitle={recipe.title} />
+          <SaveRecipeButton
+            recipeSlug={recipe.slug}
+            recipeTitle={recipe.title}
+            kitchen={recipe.cuisine.themeKey}
+          />
         </div>
       </header>
 
@@ -355,10 +398,16 @@ export function RecipeView({
           <RecipeVideo
             title={recipe.title}
             {...(recipe.videoUrl ? { videoUrl: recipe.videoUrl } : {})}
+            startAt={videoStart}
+            onProgress={onVideoProgress}
           />
           <ol className="space-y-4">
             {recipe.instructions.map((step) => (
-              <li key={step.id} className="border-line bg-surface rounded-(--radius-lg) border p-5">
+              <li
+                key={step.id}
+                data-step={step.stepNumber}
+                className="border-line bg-surface scroll-mt-24 rounded-(--radius-lg) border p-5"
+              >
                 <div className="flex items-start gap-4">
                   <span className="bg-accent text-text-on-accent grid h-9 w-9 shrink-0 place-items-center rounded-full font-mono text-sm font-medium">
                     {step.stepNumber}
