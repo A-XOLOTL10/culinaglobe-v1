@@ -16,3 +16,7 @@ build/
 /.*/*/skills/
 /skills/
 /data/skills/
+
+# Dish images waiting to be prepared (pnpm images:prepare). The finished,
+# resized images in public/images/dishes ARE committed.
+/image-inbox/

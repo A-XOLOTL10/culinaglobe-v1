@@ -1,5 +1,8 @@
 # Food data strategy
 
+> The exact fields a recipe API or dataset must provide — and what we fill in
+> when it does not — are in [RECIPE-API-REQUIREMENTS.md](RECIPE-API-REQUIREMENTS.md).
+
 ## What should drive the catalog
 
 The catalog is an editorially selected collection of popular, iconic, and

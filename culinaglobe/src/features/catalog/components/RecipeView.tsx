@@ -205,6 +205,9 @@ export function RecipeView({
         cuisineKey={recipe.cuisine.themeKey}
         aspect="16/9"
         className="border-line max-h-[380px] rounded-(--radius-lg) border"
+        sizes="(min-width: 896px) 896px, 100vw"
+        priority
+        illustration={recipe.heroImageIsIllustration === true}
       />
 
       <p className="text-text-muted max-w-3xl text-[15.5px] leading-relaxed">

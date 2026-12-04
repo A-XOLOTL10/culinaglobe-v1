@@ -2,6 +2,7 @@ import { CUISINES } from '@/content/cuisines';
 import { CATEGORIES, TAGS } from '@/content/taxonomy';
 import { INGREDIENTS } from '@/content/ingredients';
 import { ALL_RECIPE_SEEDS } from '@/content/recipes';
+import { DISH_IMAGES } from '@/content/dish-images';
 import type { RecipeIngredientSeed } from '@/content/types';
 import { deriveAllergens } from '@/lib/allergens';
 import { deriveCautions } from '@/lib/health/cautions';
@@ -199,7 +200,15 @@ export function getDataset(): Dataset {
       servingsNoun: seed.servingsNoun ?? 'servings',
       minServings: seed.minServings ?? 1,
       maxServings: seed.maxServings ?? 24,
-      ...(seed.heroImageUrl ? { heroImageUrl: seed.heroImageUrl } : {}),
+      // An explicit image wins; otherwise the prepared dish image (pnpm images:prepare).
+      ...(seed.heroImageUrl
+        ? { heroImageUrl: seed.heroImageUrl }
+        : DISH_IMAGES[seed.slug]
+          ? {
+              heroImageUrl: DISH_IMAGES[seed.slug]!.src,
+              heroImageIsIllustration: DISH_IMAGES[seed.slug]!.illustration,
+            }
+          : {}),
       heroImageAlt: seed.heroImageAlt,
       ...(seed.videoUrl ? { videoUrl: seed.videoUrl } : {}),
       nutrition: null,
