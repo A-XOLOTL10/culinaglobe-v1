@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { InstallAppButton } from '@/features/pwa/InstallAppButton';
 import { SITE } from '@/config/site';
 import { LEGAL_DOCS } from '@/content/legal';
 import type { Cuisine } from '@/lib/data/types';
@@ -87,6 +88,20 @@ export function AppFooter({ cuisines }: { cuisines: Cuisine[] }) {
         <p className="meta text-text-dim text-[11px]">
           Recipe text is written for CulinaGlobe. Allergen information is derived from ingredient
           lists and is never a safety guarantee — always check your own packaging.
+        </p>
+        <InstallAppButton />
+        <p className="meta text-text-dim text-[11px]">
+          Some dish photos:{' '}
+          <a
+            href="https://www.themealdb.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:text-accent underline"
+          >
+            TheMealDB
+          </a>
+          . Images labelled “AI illustration” are generated, not photographs of the dish. Videos are
+          by their YouTube creators.
         </p>
       </div>
     </footer>

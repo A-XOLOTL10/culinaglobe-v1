@@ -207,7 +207,7 @@ export function RecipeView({
         className="border-line max-h-[380px] rounded-(--radius-lg) border"
         sizes="(min-width: 896px) 896px, 100vw"
         priority
-        illustration={recipe.heroImageIsIllustration === true}
+        {...(recipe.heroImageCaption ? { caption: recipe.heroImageCaption } : {})}
       />
 
       <p className="text-text-muted max-w-3xl text-[15.5px] leading-relaxed">

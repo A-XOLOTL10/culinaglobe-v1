@@ -55,6 +55,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Everything except build assets, images, icons and the API docs JSON.
-    '/((?!_next/static|_next/image|api/openapi\\.json|brand/|favicon\\.ico|icon\\.png|apple-icon\\.png|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|txt|xml|webmanifest)$).*)',
+    '/((?!_next/static|_next/image|api/openapi\\.json|brand/|icons/|images/|sw\\.js|manifest\\.webmanifest|favicon\\.ico|icon\\.png|apple-icon\\.png|.*\\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|txt|xml|webmanifest)$).*)',
   ],
 };

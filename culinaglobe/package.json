@@ -12,6 +12,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:db": "node supabase/tests/accounts_and_activity.pglite.mjs && node supabase/tests/dish_videos.pglite.mjs && node supabase/tests/user_kitchen.pglite.mjs",
+    "mealdb:media": "tsx scripts/mealdb.ts && tsx scripts/images.ts prepare",
     "images:prompts": "tsx scripts/images.ts prompts",
     "images:prepare": "tsx scripts/images.ts prepare",
     "videos:find": "tsx scripts/videos.ts find",

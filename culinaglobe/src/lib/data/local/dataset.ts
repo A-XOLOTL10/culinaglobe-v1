@@ -3,6 +3,8 @@ import { CATEGORIES, TAGS } from '@/content/taxonomy';
 import { INGREDIENTS } from '@/content/ingredients';
 import { ALL_RECIPE_SEEDS } from '@/content/recipes';
 import { DISH_IMAGES } from '@/content/dish-images';
+import { MEALDB_VIDEOS } from '@/content/mealdb-videos';
+import { imageCaption } from '@/lib/media/dishImages';
 import type { RecipeIngredientSeed } from '@/content/types';
 import { deriveAllergens } from '@/lib/allergens';
 import { deriveCautions } from '@/lib/health/cautions';
@@ -206,11 +208,18 @@ export function getDataset(): Dataset {
         : DISH_IMAGES[seed.slug]
           ? {
               heroImageUrl: DISH_IMAGES[seed.slug]!.src,
-              heroImageIsIllustration: DISH_IMAGES[seed.slug]!.illustration,
+              ...(imageCaption(DISH_IMAGES[seed.slug]!)
+                ? { heroImageCaption: imageCaption(DISH_IMAGES[seed.slug]!) }
+                : {}),
             }
           : {}),
       heroImageAlt: seed.heroImageAlt,
-      ...(seed.videoUrl ? { videoUrl: seed.videoUrl } : {}),
+      // A video written into the recipe wins; otherwise TheMealDB's checked link.
+      ...(seed.videoUrl
+        ? { videoUrl: seed.videoUrl }
+        : MEALDB_VIDEOS[seed.slug]
+          ? { videoUrl: MEALDB_VIDEOS[seed.slug]!.url }
+          : {}),
       nutrition: null,
       tags: recipeTags,
       origin: 'curated' as const,

@@ -38,14 +38,21 @@ export function dishImagePrompt(dish: PromptDish): string {
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp'] as const;
 
+export const MEALDB_CREDIT = 'Photo: TheMealDB';
+
 export interface InboxName {
   slug: string;
-  /** `<slug>.photo.jpg` marks a real photograph; anything else is an AI illustration. */
+  /** True for AI images; false for real photos (`.photo`) and TheMealDB photos (`.mealdb`). */
   illustration: boolean;
+  /** Credit to show with the image, when its source requires one. */
+  credit?: string;
 }
 
 /**
  * Reads a dropped file name: "jollof-rice.png" → { slug: 'jollof-rice' }.
+ *   <slug>.png          an AI illustration (labelled as such)
+ *   <slug>.photo.jpg    a real photograph
+ *   <slug>.mealdb.jpg   a TheMealDB photo (credited, as their terms require)
  * Forgiving about case, spaces and a "(1)" that browsers add to repeat
  * downloads; strict about the result being a real slug.
  */
@@ -54,13 +61,35 @@ export function parseInboxName(fileName: string): InboxName | null {
   const ext = lower.split('.').pop() ?? '';
   if (!(EXTENSIONS as readonly string[]).includes(ext)) return null;
   let base = lower.slice(0, -(ext.length + 1));
-  const photo = base.endsWith('.photo');
-  if (photo) base = base.slice(0, -'.photo'.length);
+  const kind = base.endsWith('.photo') ? 'photo' : base.endsWith('.mealdb') ? 'mealdb' : 'ai';
+  if (kind !== 'ai') base = base.slice(0, base.lastIndexOf('.'));
   base = base
     .replace(/\s*\(\d+\)$/, '')
     .replace(/[\s_]+/g, '-')
     .replace(/-+/g, '-');
-  return SLUG.test(base) ? { slug: base, illustration: !photo } : null;
+  if (!SLUG.test(base)) return null;
+  return {
+    slug: base,
+    illustration: kind === 'ai',
+    ...(kind === 'mealdb' ? { credit: MEALDB_CREDIT } : {}),
+  };
+}
+
+/**
+ * The output size: 4:3, at most MASTER_WIDTH × MASTER_HEIGHT, and never
+ * larger than the source (enlarging only makes a photo blurry).
+ */
+export function outputSize(width: number, height: number): { width: number; height: number } {
+  const w = Math.max(1, Math.min(MASTER_WIDTH, width, Math.floor((height * 4) / 3)));
+  return { width: w, height: Math.round((w * 3) / 4) };
+}
+
+/** The small caption shown on a dish image, if any. */
+export function imageCaption(entry: {
+  illustration: boolean;
+  credit?: string;
+}): string | undefined {
+  return entry.credit ?? (entry.illustration ? 'AI illustration' : undefined);
 }
 
 export function dishImagePath(slug: string): string {

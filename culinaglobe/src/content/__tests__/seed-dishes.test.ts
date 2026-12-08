@@ -4,7 +4,15 @@ import { ALL_RECIPE_SEEDS } from '../recipes';
 import { SEED_DISHES } from '../seed-dishes';
 import { DISH_IMAGES } from '../dish-images';
 import { SLUG_PATTERN } from '@/lib/security/slug';
-import { dishImagePrompt, parseInboxName } from '@/lib/media/dishImages';
+import {
+  MEALDB_CREDIT,
+  dishImagePrompt,
+  imageCaption,
+  outputSize,
+  parseInboxName,
+} from '@/lib/media/dishImages';
+import { MEALDB_MATCHES } from '../mealdb-matches';
+import { MEALDB_VIDEOS } from '../mealdb-videos';
 
 describe('seed dish list', () => {
   it('has unique, valid slugs (they become file names and URLs)', () => {
@@ -52,5 +60,39 @@ describe('image prompts and file names', () => {
 
   it.each(['egusi-soup.gif', 'notes.txt', '../../etc.png', '.png'])('refuses "%s"', (file) => {
     expect(parseInboxName(file)).toBeNull();
+  });
+
+  it('credits TheMealDB photos, as its terms require', () => {
+    expect(parseInboxName('pad-thai.mealdb.jpg')).toEqual({
+      slug: 'pad-thai',
+      illustration: false,
+      credit: MEALDB_CREDIT,
+    });
+    expect(imageCaption({ illustration: false, credit: MEALDB_CREDIT })).toBe('Photo: TheMealDB');
+    expect(imageCaption({ illustration: true })).toBe('AI illustration');
+    expect(imageCaption({ illustration: false })).toBeUndefined();
+  });
+
+  it('never enlarges a photo (no blur), always 4:3', () => {
+    expect(outputSize(700, 700)).toEqual({ width: 700, height: 525 });
+    expect(outputSize(1536, 1024)).toEqual({ width: 1365, height: 1024 });
+    expect(outputSize(4000, 3000)).toEqual({ width: 1600, height: 1200 });
+  });
+});
+
+describe('TheMealDB matches', () => {
+  it('point at real seed dishes, once each', () => {
+    const seed = new Set(SEED_DISHES.map((d) => d.slug));
+    const slugs = MEALDB_MATCHES.map((m) => m.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const s of slugs) expect(seed.has(s), s).toBe(true);
+  });
+
+  it('every recorded video belongs to a matched dish and is a YouTube link', () => {
+    const matched = new Set(MEALDB_MATCHES.map((m) => m.slug));
+    for (const [slug, v] of Object.entries(MEALDB_VIDEOS)) {
+      expect(matched.has(slug)).toBe(true);
+      expect(v.url).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/);
+    }
   });
 });

@@ -7,6 +7,10 @@ import { RecipeGrid } from '@/features/catalog/components/RecipeGrid';
 
 export const revalidate = 3600;
 
+// Every slug is known at build time (generateStaticParams). Any other slug is
+// a real 404 from the router, before the page renders or streams.
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const result = await getRepositories().cuisines.list();
   return result.ok ? result.value.map((c) => ({ slug: c.slug })) : [];

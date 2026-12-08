@@ -22,7 +22,12 @@ Own data
 │     96 iconic dishes, 12 per kitchen, with what each looks like.
 │     Edit it to add, remove or rename dishes (slugs are permanent).
 │
-├─ B. IMAGES .................... READY — your part: generate them
+├─ B0. THEMEALDB PHOTOS + VIDEOS . DONE 2026-12-08   pnpm mealdb:media
+│     23 dishes TheMealDB really has (src/content/mealdb-matches.ts): photo
+│     downloaded + credited, YouTube link checked live/embeddable (21 of 23).
+│     Needs THEMEALDB_API_KEY ("1" for development; supporter key for launch).
+│
+├─ B. IMAGES (the other 73) ...... READY — your part: generate them
 │     pnpm images:prompts  → docs/data/IMAGE-PROMPTS.md (prompt + file name per dish)
 │     ChatGPT (or any generator) → download → rename → ./image-inbox
 │     pnpm images:prepare  → 1600×1200 WebP in public/images/dishes, wired to the
@@ -54,15 +59,15 @@ Own data
 
 ## What still applies from the hard rules
 
-| Rule | How it applies now |
-| --- | --- |
-| Never fabricate | Recipes are authored, not "found", so they are honest drafts, labelled CulinaGlobe recipes. Nothing pretends to come from somewhere else. |
-| AI work is reviewed before publishing | Every batch is reviewed by you. Images are checked one by one. |
-| Ingredients map to our catalogue; allergens are calculated from it | Unchanged, and enforced by `validate:content` and the tests. |
-| Servings needed for scaling | Every authored recipe has servings. |
-| Times | Approximate. Cooks adjust; they power the "Under 30 mins" filter. |
-| No substitutes or availability layer yet | Unchanged. |
-| Image provenance | The manifest records illustration vs photo; the page labels AI illustrations. |
+| Rule                                                               | How it applies now                                                                                                                        |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Never fabricate                                                    | Recipes are authored, not "found", so they are honest drafts, labelled CulinaGlobe recipes. Nothing pretends to come from somewhere else. |
+| AI work is reviewed before publishing                              | Every batch is reviewed by you. Images are checked one by one.                                                                            |
+| Ingredients map to our catalogue; allergens are calculated from it | Unchanged, and enforced by `validate:content` and the tests.                                                                              |
+| Servings needed for scaling                                        | Every authored recipe has servings.                                                                                                       |
+| Times                                                              | Approximate. Cooks adjust; they power the "Under 30 mins" filter.                                                                         |
+| No substitutes or availability layer yet                           | Unchanged.                                                                                                                                |
+| Image provenance                                                   | The manifest records illustration vs photo; the page labels AI illustrations.                                                             |
 
 ## Honest limits
 
