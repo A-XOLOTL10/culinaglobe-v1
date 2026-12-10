@@ -428,6 +428,11 @@ const PRIVACY: LegalDoc = {
           ],
           ['[Email delivery provider]', 'Sends sign-in codes', 'Your email address'],
           [
+            'Cloudflare (Turnstile)',
+            'Checks that a real person, not an automated script, is signing in',
+            'IP address and technical signals from your browser, at sign-in only; not used for advertising',
+          ],
+          [
             'YouTube / Vimeo',
             'Play recipe videos, only when you press play',
             'IP address, their own cookies',
@@ -478,7 +483,8 @@ const PRIVACY: LegalDoc = {
         'Sign-in uses PKCE and one-time nonces, so intercepted sign-in links or tokens cannot be reused.',
         'Our database enforces row-level security: each signed-in person can read only their own records, and analytics records can be written only by our server.',
         'Secret keys live only on our servers, never in the website code sent to your browser; analytics cookies cannot be read by page scripts.',
-        'Only the people who run CulinaGlobe can see the admin reports, and only through our provider’s secured dashboard.',
+        'Only the people who run CulinaGlobe can see the admin reports and staff pages; each request is checked against a fixed staff list on our server.',
+        'To stop automated scripts, sign-in may use a bot check (Cloudflare Turnstile) and we limit how often codes can be requested. The IP address used for these limits is held in memory for a few minutes and not stored.',
       ],
       after: [
         'No system is perfectly secure. If a breach affects your personal data, we will tell you and the relevant authority as the law requires.',

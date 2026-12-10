@@ -12,7 +12,7 @@ has its own chefs, plus every manual step you need to do.
                                                              │
                                 Supabase dish_videos  ◄──────┘  (status = candidate)
                                          │
-                       you approve / reject in the Table Editor
+              you watch and approve / reject at /admin/videos
                                          │
                    recipe page shows the approved video (YouTube's own player)
 ```
@@ -93,18 +93,42 @@ higher quota: Google Cloud → **IAM & Admin → Quotas**, or the YouTube API
 audit and quota extension form. It is free but takes a few days and needs
 the privacy/terms wording (already on the site).
 
-### 4. Approve videos
+### 4. Approve videos — the review page
 
-Supabase → **Table Editor** → `dish_videos`. For each dish:
+**Status (2026-12-08):** the finder has run. There are 69 candidates for all
+16 recipes (2–5 each) waiting for review.
 
-1. Open `https://youtu.be/<youtube_id>` and watch enough to judge it. Check:
+One-time setup:
+
+1. In `.env.local` (and Vercel → Environment Variables), add your email:
+   `ADMIN_EMAILS=you@example.com` (several: separate them with commas).
+2. Restart `pnpm dev` (or redeploy on Vercel).
+
+Then:
+
+1. Sign in on the site with that email (Google or email code).
+2. Open **`/admin/videos`** (e.g. `https://culinaglobe.vercel.app/admin/videos`).
+3. Each recipe lists its videos. Press **play** to watch one on the page. Check:
    - Is it really this dish, cooked the way people in its country cook it?
    - Is it safe? No raw-chicken shortcuts, no dangerous oil handling.
    - Is it free of anything offensive, and is the sound and picture clear?
-2. Set `status` to **approved** (or **rejected**). You can add a `review_note`.
-3. Optional: tick `is_primary` on the best one; only one per dish is allowed.
+4. Click **Approve**, **Reject**, or **Make main video** (approves it and makes
+   it the one shown first). The recipe page updates straight away.
+5. Open the recipe page to see the result: the player, chapters list,
+   captions, and creator credit.
 
-The recipe page shows it within an hour, because pages refresh hourly.
+Security of the review page:
+
+- Signed out: you are sent to sign in. Signed in with an email that is not in
+  `ADMIN_EMAILS`: the page answers **404**, so it does not even admit it exists.
+- Every button press is checked again on the server: admin email, an email
+  confirmed by Supabase, and an account that is not banned. Calling the action
+  from a script without a staff session does nothing.
+- The secret key is only used on the server. The page is never cached by the
+  app's offline mode, and search engines are told not to index it.
+
+You can still use Supabase → **Table Editor** → `dish_videos` instead:
+set `status` to `approved`. The site then updates within an hour.
 
 ### 5. Keep the data fresh (YouTube policy)
 

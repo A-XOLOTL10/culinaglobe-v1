@@ -21,7 +21,7 @@ const ASSETS = `cg-assets-${VERSION}`;
 const IMAGES = `cg-images-${VERSION}`;
 const OFFLINE_URL = '/offline';
 
-const NEVER_CACHE = /^\/(api|auth|account|welcome|sign-in|api-docs)(\/|$)/;
+const NEVER_CACHE = /^\/(api|auth|account|welcome|sign-in|api-docs|admin)(\/|$)/;
 const PAGE_LIMIT = 60;
 const IMAGE_LIMIT = 150;
 

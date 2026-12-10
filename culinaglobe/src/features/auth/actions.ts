@@ -6,6 +6,7 @@ import { SITE } from '@/config/site';
 import { safeNextPath } from '@/lib/auth/redirect';
 import { checkAccountEligibility } from '@/lib/compliance/accountAge';
 import { toCountryCode } from '@/lib/geo/countries';
+import { clientIp, createRateLimiter } from '@/lib/security/rateLimit';
 import {
   destinationAfterSignIn,
   getAdminSupabase,
@@ -26,6 +27,17 @@ export type ActionResult<T = object> =
 
 const EmailSchema = z.email().max(254);
 const CodeSchema = z.string().regex(/^\d{6,10}$/, 'The code is the 6-digit number in the email.');
+const CaptchaSchema = z
+  .string()
+  .max(4096)
+  .regex(/^[\w.-]+$/)
+  .optional();
+
+// Per server instance (see lib/security/rateLimit.ts): 10 code requests per
+// IP and 5 per email address every 15 minutes, plus 30 code checks per IP.
+const codesPerIp = createRateLimiter({ limit: 10, windowMs: 15 * 60_000 });
+const codesPerEmail = createRateLimiter({ limit: 5, windowMs: 15 * 60_000 });
+const checksPerIp = createRateLimiter({ limit: 30, windowMs: 15 * 60_000 });
 
 async function siteOrigin(): Promise<string> {
   const h = await headers();
@@ -55,11 +67,21 @@ function friendlyAuthError(message: string, status?: number): string {
 export async function sendEmailCode(input: {
   email: string;
   next?: string;
+  captchaToken?: string;
 }): Promise<ActionResult> {
   const email = EmailSchema.safeParse(input.email?.trim().toLowerCase());
   if (!email.success) {
     return { ok: false, field: 'email', message: 'Please enter a valid email address.' };
   }
+  const captcha = CaptchaSchema.safeParse(input.captchaToken);
+  if (!captcha.success) return { ok: false, message: 'Please refresh the page and try again.' };
+
+  // Slow down scripts before they reach Supabase (which has its own limits).
+  const ip = clientIp(await headers());
+  if (!codesPerIp.hit(ip) || !codesPerEmail.hit(email.data)) {
+    return { ok: false, message: friendlyAuthError('rate limit', 429) };
+  }
+
   const supabase = await getServerSupabase();
   if (!supabase) return { ok: false, message: 'Sign-in is not available yet.' };
 
@@ -68,6 +90,8 @@ export async function sendEmailCode(input: {
     email: email.data,
     options: {
       shouldCreateUser: true,
+      // Checked by Supabase when its CAPTCHA protection is on (see captcha.ts).
+      ...(captcha.data ? { captchaToken: captcha.data } : {}),
       // Used only if someone taps the link in the email instead of typing the code.
       emailRedirectTo: `${await siteOrigin()}/auth/confirm?next=${encodeURIComponent(next)}`,
     },
@@ -90,6 +114,11 @@ export async function verifyEmailCode(input: {
   if (!email.success)
     return { ok: false, field: 'email', message: 'Please enter your email again.' };
   if (!code.success) return { ok: false, field: 'code', message: code.error.issues[0]!.message };
+
+  // Stops a script guessing codes quickly (Supabase also expires codes).
+  if (!checksPerIp.hit(clientIp(await headers()))) {
+    return { ok: false, field: 'code', message: 'Too many tries. Please wait a few minutes.' };
+  }
 
   const supabase = await getServerSupabase();
   if (!supabase) return { ok: false, message: 'Sign-in is not available yet.' };

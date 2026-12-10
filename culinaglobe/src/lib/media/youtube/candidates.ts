@@ -114,15 +114,32 @@ function normalise(s: string): string {
     .replace(/[^a-z0-9 ]+/g, ' ');
 }
 
-/** True when every word of some name of the dish appears in the title. */
-function mentionsDish(title: string, dish: DishForSearch): boolean {
+// Words that describe a dish but do not identify it. "Beef Suya Skewers with
+// Yaji" is identified by "suya"; a video called "Suya Recipe" is the right one.
+const GENERIC_WORDS = new Set(
+  (
+    'with and the for rice soup stew sauce chicken beef goat meat fish fried grilled roasted ' +
+    'baked steamed party smoky classic spicy sweet crispy easy quick best authentic traditional ' +
+    'homemade style recipe skewers pepper curry bread cake pasta spaghetti noodles yaji'
+  ).split(' '),
+);
+
+/**
+ * True when the title names the dish: every identifying word of one of its
+ * names appears ("jollof" for Party Jollof Rice, "suya" for Beef Suya). A
+ * name made only of generic words ("Fried Rice") must appear in full.
+ */
+export function mentionsDish(title: string, dish: DishForSearch): boolean {
   const t = ` ${normalise(title)} `;
-  return [dish.title, ...(dish.otherNames ?? [])].some((name) =>
-    normalise(name)
+  const has = (w: string) => t.includes(` ${w}`);
+  return [dish.title, ...(dish.otherNames ?? [])].some((name) => {
+    const all = normalise(name)
       .split(' ')
-      .filter((w) => w.length > 2)
-      .every((w) => t.includes(` ${w}`)),
-  );
+      .filter((w) => w.length > 2);
+    if (all.length === 0) return false;
+    const identifying = all.filter((w) => !GENERIC_WORDS.has(w));
+    return (identifying.length > 0 ? identifying : all).every(has);
+  });
 }
 
 export function toCandidate(item: VideoItem): Candidate | null {

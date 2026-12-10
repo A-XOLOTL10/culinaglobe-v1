@@ -7,6 +7,7 @@ import { ArrowLeft, Copy, Mail, ShieldCheck } from 'lucide-react';
 import type { SignInProvider } from '@/lib/device/detect';
 import { Button } from '@/components/ui/Button';
 import { sendEmailCode, verifyEmailCode } from '../actions';
+import { getCaptchaToken } from '../captcha';
 import { getBrowserSupabase } from '../supabaseBrowser';
 import { notify } from '@/features/notify/notify';
 import { ProviderLogo } from './ProviderLogo';
@@ -73,7 +74,14 @@ export function SignInPanel(props: SignInPanelProps) {
     e?.preventDefault();
     setMessage(null);
     startTransition(async () => {
-      const result = await sendEmailCode({ email, next: props.next });
+      let captchaToken: string | undefined;
+      try {
+        captchaToken = await getCaptchaToken('email_code');
+      } catch {
+        setMessage('We could not confirm you are not a robot. Refresh the page and try again.');
+        return;
+      }
+      const result = await sendEmailCode({ email, next: props.next, captchaToken });
       if (!result.ok) {
         setMessage(result.message);
         return;

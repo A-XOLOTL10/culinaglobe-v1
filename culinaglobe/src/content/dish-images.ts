@@ -11,6 +11,18 @@ export interface DishImageEntry {
 }
 
 export const DISH_IMAGES: Readonly<Record<string, DishImageEntry>> = {
+  'banku-and-tilapia': {
+    src: '/images/dishes/banku-and-tilapia.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
+  },
+  'beef-suya-skewers': {
+    src: '/images/dishes/beef-suya-skewers.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
+  },
   'chicken-karaage': {
     src: '/images/dishes/chicken-karaage.webp',
     width: 700,
@@ -46,12 +58,48 @@ export const DISH_IMAGES: Readonly<Record<string, DishImageEntry>> = {
     illustration: false,
     credit: 'Photo: TheMealDB',
   },
+  'efo-riro': {
+    src: '/images/dishes/efo-riro.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
+  },
+  'egusi-soup': {
+    src: '/images/dishes/egusi-soup.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
+  },
+  'ghana-jollof-rice': {
+    src: '/images/dishes/ghana-jollof-rice.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
+  },
+  'ghanaian-groundnut-soup': {
+    src: '/images/dishes/ghanaian-groundnut-soup.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
+  },
   'katsu-curry': {
     src: '/images/dishes/katsu-curry.webp',
     width: 700,
     height: 525,
     illustration: false,
     credit: 'Photo: TheMealDB',
+  },
+  kelewele: {
+    src: '/images/dishes/kelewele.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
+  },
+  'kenkey-and-fried-fish': {
+    src: '/images/dishes/kenkey-and-fried-fish.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
   },
   'khao-pad': {
     src: '/images/dishes/khao-pad.webp',
@@ -67,12 +115,24 @@ export const DISH_IMAGES: Readonly<Record<string, DishImageEntry>> = {
     illustration: false,
     credit: 'Photo: TheMealDB',
   },
+  'light-soup': {
+    src: '/images/dishes/light-soup.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
+  },
   'massaman-curry': {
     src: '/images/dishes/massaman-curry.webp',
     width: 700,
     height: 525,
     illustration: false,
     credit: 'Photo: TheMealDB',
+  },
+  'moi-moi': {
+    src: '/images/dishes/moi-moi.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
   },
   'osso-buco': {
     src: '/images/dishes/osso-buco.webp',
@@ -108,6 +168,12 @@ export const DISH_IMAGES: Readonly<Record<string, DishImageEntry>> = {
     height: 525,
     illustration: false,
     credit: 'Photo: TheMealDB',
+  },
+  'red-red': {
+    src: '/images/dishes/red-red.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
   },
   'rogan-josh': {
     src: '/images/dishes/rogan-josh.webp',
@@ -171,5 +237,11 @@ export const DISH_IMAGES: Readonly<Record<string, DishImageEntry>> = {
     height: 525,
     illustration: false,
     credit: 'Photo: TheMealDB',
+  },
+  waakye: {
+    src: '/images/dishes/waakye.webp',
+    width: 1365,
+    height: 1024,
+    illustration: true,
   },
 };

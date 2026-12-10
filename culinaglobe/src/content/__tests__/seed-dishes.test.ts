@@ -8,6 +8,7 @@ import {
   MEALDB_CREDIT,
   dishImagePrompt,
   imageCaption,
+  matchDishSlug,
   outputSize,
   parseInboxName,
 } from '@/lib/media/dishImages';
@@ -58,8 +59,53 @@ describe('image prompts and file names', () => {
     expect(parseInboxName(file)).toEqual({ slug, illustration });
   });
 
-  it.each(['egusi-soup.gif', 'notes.txt', '../../etc.png', '.png'])('refuses "%s"', (file) => {
-    expect(parseInboxName(file)).toBeNull();
+  it.each(['egusi-soup.gif', 'notes.txt', '../../etc.png', '..\\etc.png', '.png'])(
+    'refuses "%s"',
+    (file) => {
+      expect(parseInboxName(file)).toBeNull();
+    },
+  );
+
+  it('reads ChatGPT-style names into a slug-shaped name', () => {
+    expect(parseInboxName('Nigerian Beef Suya Platter.png')).toEqual({
+      slug: 'nigerian-beef-suya-platter',
+      illustration: true,
+    });
+    expect(parseInboxName('Crème Brûlée, Classic!.jpg')?.slug).toBe('creme-brulee-classic');
+  });
+});
+
+describe('matching a dropped image to its dish', () => {
+  const dishes = SEED_DISHES.map((d) => ({
+    slug: d.slug,
+    name: d.name,
+    kitchenWords: [d.kitchen, CUISINES.find((c) => c.slug === d.kitchen)?.name ?? d.kitchen],
+  }));
+  const match = (file: string) => matchDishSlug(parseInboxName(file)!.slug, dishes);
+
+  it('takes an exact slug as is', () => {
+    expect(match('egusi-soup.png')).toEqual({ kind: 'exact', slug: 'egusi-soup' });
+  });
+
+  // The real names ChatGPT gave the first batch of images.
+  it.each([
+    ['Nigerian Beef Suya Platter.png', 'beef-suya-skewers'],
+    ['Nigerian Efo Riro Stew Bowl.png', 'efo-riro'],
+    ['Nigerian Egusi Soup and Pounded Yam.png', 'egusi-soup'],
+    ['Nigerian Moi Moi with Egg on Banana Leaf.png', 'moi-moi'],
+    ['Ghanaian Jollof with Chicken and Plantains.png', 'ghana-jollof-rice'],
+    ['Nigerian Party Jollof Rice.png', 'smoky-party-jollof-rice'],
+    ['Pad Thai with Prawns.jpg', 'pad-thai'],
+  ])('recognises "%s"', (file, slug) => {
+    expect(match(file)).toEqual({ kind: 'guessed', slug });
+  });
+
+  it('refuses to guess between close dishes', () => {
+    expect(match('Jollof Rice.png').kind).toBe('ambiguous');
+  });
+
+  it('says so when nothing matches', () => {
+    expect(match('IMG_2024.png')).toEqual({ kind: 'none' });
   });
 
   it('credits TheMealDB photos, as its terms require', () => {

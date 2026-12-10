@@ -6,6 +6,7 @@ import { detectDevice } from '@/lib/device/detect';
 import { useConsent } from '@/features/consent/consentClient';
 import { GOOGLE_CLIENT_ID, authConfigured } from '../config';
 import { getBrowserSupabase } from '../supabaseBrowser';
+import { getCaptchaToken } from '../captcha';
 
 interface GoogleId {
   initialize(config: Record<string, unknown>): void;
@@ -92,10 +93,18 @@ export function GoogleOneTap() {
         context: 'signin',
         callback: async (response: { credential?: string }) => {
           if (!response.credential) return;
+          let captchaToken: string | undefined;
+          try {
+            captchaToken = await getCaptchaToken('google_one_tap');
+          } catch {
+            console.error('[auth] bot check failed; use the sign-in page instead');
+            return;
+          }
           const { error } = await supabase.auth.signInWithIdToken({
             provider: 'google',
             token: response.credential,
             nonce,
+            ...(captchaToken ? { options: { captchaToken } } : {}),
           });
           if (error) {
             console.error('[auth] One Tap sign-in failed', error.message);

@@ -14,6 +14,7 @@ import {
 } from '@/lib/consent/consent';
 import { detectDevice } from '@/lib/device/detect';
 import { toCountryCode } from '@/lib/geo/countries';
+import { clientIp, createRateLimiter } from '@/lib/security/rateLimit';
 import {
   getAdminSupabase,
   getServerSupabase,
@@ -50,8 +51,15 @@ function sameSite(request: NextRequest): boolean {
   }
 }
 
+// A tab sends a beat every few seconds at most; 120 a minute per IP leaves
+// room for a busy household or office and stops a script flooding the table.
+const beatsPerIp = createRateLimiter({ limit: 120, windowMs: 60_000 });
+
 export async function POST(request: NextRequest) {
   if (!sameSite(request)) return fail('forbidden', 'Cross-site requests are not allowed.');
+  if (!beatsPerIp.hit(clientIp(request.headers))) {
+    return fail('rate_limited', 'Too many requests.');
+  }
 
   const declared = Number(request.headers.get('content-length') ?? 0);
   if (declared > MAX_HEARTBEAT_BYTES) return fail('payload_too_large', 'Body too large.');

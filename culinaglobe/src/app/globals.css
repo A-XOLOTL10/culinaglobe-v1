@@ -292,3 +292,11 @@
   outline: 2px solid var(--toast-color);
   outline-offset: 2px;
 }
+
+/* Cloudflare Turnstile bot check: invisible unless Cloudflare needs a click. */
+.cg-captcha {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1000;
+}

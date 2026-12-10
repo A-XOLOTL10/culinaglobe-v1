@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { parseChapters, parseIsoDuration, parseTimestamp } from '../chapters';
-import { scoreVideo, searchQueryFor, type DishForSearch, type VideoItem } from '../candidates';
+import {
+  mentionsDish,
+  scoreVideo,
+  searchQueryFor,
+  type DishForSearch,
+  type VideoItem,
+} from '../candidates';
 import { parseVideoUrl } from '../../video';
 import { playerUrl, seekMessages } from '../../player';
 
@@ -127,6 +133,30 @@ describe('scoreVideo', () => {
     expect(searchQueryFor({ ...dish, title: 'Nigerian Pepper Soup' })).toBe(
       'Nigerian Pepper Soup recipe',
     );
+  });
+
+  it.each([
+    ['Beef Suya', 'How to make SUYA at home', true],
+    ['Beef Suya', 'Authentic Nigerian Suya Recipe | Spicy Grilled Beef Skewers', true],
+    ['Beef Suya', 'Nigerian Beef Stew Recipe', false],
+    ['Party Jollof Rice', 'Nigerian Jollof Rice recipe', true],
+    ['Party Jollof Rice', 'Easy Fried Rice recipe', false],
+    ['Fried Rice', 'Nigerian Fried Rice recipe', true],
+    ['Fried Rice', 'Fried Plantain recipe', false],
+    ['Crème Brûlée', 'Classic creme brulee', true],
+  ])('"%s" is named by "%s": %s', (name, title, expected) => {
+    expect(mentionsDish(title, { slug: 'x', title: name, cuisineName: 'Nigerian' })).toBe(expected);
+  });
+
+  it('accepts the full recipe title as another name', () => {
+    const suya = { slug: 'beef-suya-skewers', title: 'Suya', cuisineName: 'Nigerian' };
+    expect(
+      mentionsDish('Beef skewers with yaji', {
+        ...suya,
+        otherNames: ['Beef Suya Skewers with Yaji'],
+      }),
+    ).toBe(false);
+    expect(mentionsDish('Suya spice recipe', suya)).toBe(true);
   });
 });
 
