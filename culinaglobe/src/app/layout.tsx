@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { ServiceWorkerRegister } from '@/features/pwa/ServiceWorkerRegister';
+import { InstallSheet } from '@/features/pwa/InstallSheet';
 import { SITE } from '@/config/site';
 import { AppHeader } from '@/features/shell/AppHeader';
 import { AppFooter } from '@/features/shell/AppFooter';
@@ -80,6 +81,7 @@ export default async function RootLayout({
             <GoogleOneTap />
             <KitchenSync />
             <ServiceWorkerRegister />
+            <InstallSheet />
           </KitchenProvider>
         </AuthProvider>
       </body>

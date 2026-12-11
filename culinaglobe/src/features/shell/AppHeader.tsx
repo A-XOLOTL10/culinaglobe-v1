@@ -5,6 +5,7 @@ import { SITE } from '@/config/site';
 import { KitchenIndicators } from '@/features/kitchen/components/KitchenIndicators';
 import { FEATURES } from '@/config/features';
 import { AccountButton } from '@/features/auth/components/AccountButton';
+import { GetAppButton } from '@/features/pwa/InstallSheet';
 
 export function AppHeader() {
   return (
@@ -75,6 +76,7 @@ export function AppHeader() {
               AI Studio
             </Link>
           ) : null}
+          <GetAppButton />
           <KitchenIndicators />
           {FEATURES.accounts !== 'off' ? <AccountButton /> : null}
         </div>

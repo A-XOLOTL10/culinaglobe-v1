@@ -37,7 +37,7 @@ export interface LegalDoc {
 }
 
 const LAST_UPDATED = '2026-11-18';
-const ACCOUNTS_UPDATED = '2026-12-02';
+const ACCOUNTS_UPDATED = '2026-12-10';
 const CONTACT = 'hello@culinaglobe.com';
 
 const TERMS: LegalDoc = {
@@ -242,7 +242,7 @@ const PRIVACY: LegalDoc = {
       id: 'summary',
       paragraphs: [],
       bullets: [
-        'You can browse and cook without an account. An account needs only an email address — there is no password.',
+        'You can browse and cook on the website without an account. The installable CulinaGlobe app (added to your home screen) asks you to sign in first, so your kitchen is kept with your account. An account needs only an email address — there is no password.',
         'If you sign in with Google we receive your name, email address, profile picture and Google account ID — nothing else. We do not see your Google password, Gmail, contacts, Drive or YouTube history.',
         'Your saved recipes, shopping list and taste preferences are kept in your account, so they follow you to every device.',
         'Your allergies, diet, health needs and where you stopped in a recipe are stored only on your device. We never receive them.',
@@ -277,7 +277,7 @@ const PRIVACY: LegalDoc = {
             'Contract',
           ],
           [
-            'Activity (only if you accept): visit start and end, seconds you were active, pages and dishes viewed, dishes saved, how far you watched a video, what you typed in search, device type, operating system, browser, and country (worked out from your IP address — never your precise location)',
+            'Activity (only if you accept): visit start and end, seconds you were active, pages and dishes viewed, dishes saved, how far you watched a video, what you typed in search, whether you installed or opened the CulinaGlobe app from your home screen, device type, operating system, browser, and country (worked out from your IP address — never your precise location)',
             'Your browser, while you use CulinaGlobe',
             'To understand what people cook and improve the site; to show each signed-in user their own activity; later, to measure and keep ads relevant (see section 9)',
             'Consent — withdraw it any time',

@@ -27,13 +27,19 @@ The rate limits are kept in memory, per server instance. On Vercel that
 slows a script down rather than being a hard global wall. The global walls
 are Supabase's own limits, Turnstile and Vercel's firewall (below).
 
+The installed app's sign-in requirement and the sign-up pop-up run in the
+browser. They make sure we know who uses the app, but they are **not** a
+security wall: anyone can read public recipe pages with a script. Private
+data is protected by the server and the database rules above, never by
+hiding things in the browser.
+
 ## Manual steps (dashboards — only you can do these)
 
 ### 1. Run the hardening migration (2 minutes)
 
 Supabase → **SQL Editor** → New query → paste all of
 `supabase/migrations/20261208000000_security_hardening.sql` → **Run**.
-Run it after the other three. It is safe to run twice.
+Already run (2026-12-08). Then run `20261210000000_app_usage.sql` the same way. Both are safe to run twice.
 
 ### 2. Turn on the bot check: Cloudflare Turnstile (10 minutes, free)
 

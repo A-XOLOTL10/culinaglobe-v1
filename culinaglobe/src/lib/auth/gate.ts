@@ -28,30 +28,44 @@ export const LOCKED_FEATURE_COPY: Record<LockedFeature, { title: string; body: s
   },
 };
 
-/** Pages where the sign-up suggestion must never interrupt. */
-const QUIET = /^\/(sign-in|welcome|auth|account|privacy|terms|health-and-allergens|api-docs)(\/|$)/;
+/** Pages where the sign-up suggestion (and the install offer) must never interrupt. */
+export const QUIET_PATHS =
+  /^\/(sign-in|welcome|auth|account|admin|offline|privacy|terms|health-and-allergens|api-docs)(\/|$)/;
 
-export const NUDGE_AFTER_PAGES = 2;
-export const NUDGE_AFTER_MS = 40_000;
-export const NUDGE_SNOOZE_MS = 7 * 86_400_000;
+/** The sign-up suggestion appears after this much time since the visitor started scrolling. */
+export const NUDGE_AFTER_SCROLL_MS = 10_000;
+/** "Not now" hides it until the next day. */
+export const NUDGE_SNOOZE_MS = 86_400_000;
 
 export interface NudgeInput {
   signedOut: boolean;
   pathname: string;
-  /** The cookie question has been answered (so two prompts never stack). */
-  consentAnswered: boolean;
   shownThisVisit: boolean;
   /** When "Not now" was last pressed (ms), if ever. */
   snoozedAt: number | null;
-  pagesThisVisit: number;
-  msOnSite: number;
+  /** When the visitor first scrolled on this visit (ms), or null if they have not. */
+  firstScrollAt: number | null;
   now: number;
 }
 
-/** Once per visit, after a little browsing, never right after "Not now". */
+/**
+ * Once per visit, 10 seconds after the visitor starts scrolling (they are
+ * reading, not bouncing), never on sign-in/legal/account pages, and not again
+ * the same day after "Not now".
+ */
 export function shouldNudge(i: NudgeInput): boolean {
-  if (!i.signedOut || !i.consentAnswered || i.shownThisVisit) return false;
-  if (QUIET.test(i.pathname)) return false;
+  if (!i.signedOut || i.shownThisVisit) return false;
+  if (QUIET_PATHS.test(i.pathname)) return false;
   if (i.snoozedAt !== null && i.now - i.snoozedAt < NUDGE_SNOOZE_MS) return false;
-  return i.pagesThisVisit >= NUDGE_AFTER_PAGES || i.msOnSite >= NUDGE_AFTER_MS;
+  return i.firstScrollAt !== null && i.now - i.firstScrollAt >= NUDGE_AFTER_SCROLL_MS;
+}
+
+/**
+ * Pages the INSTALLED app shows without an account. Everything else in the
+ * app needs sign-in first, so every app user is a known account.
+ */
+const APP_OPEN_PATHS = /^\/(sign-in|welcome|auth|offline|privacy|terms|health-and-allergens)(\/|$)/;
+
+export function appPageNeedsAccount(pathname: string): boolean {
+  return !APP_OPEN_PATHS.test(pathname);
 }

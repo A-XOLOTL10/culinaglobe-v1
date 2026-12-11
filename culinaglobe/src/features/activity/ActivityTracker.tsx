@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { BEAT_INTERVAL_MS, IDLE_AFTER_MS } from '@/lib/activity/events';
 import { useConsent } from '@/features/consent/consentClient';
+import { isStandalone } from '@/features/pwa/installStore';
 import { addActiveSeconds, flush, setEntryPath, track } from './tracker';
 
 const TICK_MS = 5_000;
@@ -28,6 +29,11 @@ export function ActivityTracker() {
   useEffect(() => {
     if (consent !== 'all') return;
     setEntryPath(pathname);
+    // Once per visit: this visit is in the installed app, not a browser tab.
+    if (isStandalone() && sessionStorage.getItem('cg-app-opened') !== '1') {
+      sessionStorage.setItem('cg-app-opened', '1');
+      track('app_opened');
+    }
     track('page_view');
     if (pathname === '/search') {
       const q = new URLSearchParams(window.location.search).get('q')?.trim().slice(0, 100);

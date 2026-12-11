@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Copy, Mail, ShieldCheck } from 'lucide-react';
@@ -8,6 +8,7 @@ import type { SignInProvider } from '@/lib/device/detect';
 import { Button } from '@/components/ui/Button';
 import { sendEmailCode, verifyEmailCode } from '../actions';
 import { getCaptchaToken } from '../captcha';
+import { isStandalone } from '@/features/pwa/installStore';
 import { getBrowserSupabase } from '../supabaseBrowser';
 import { notify } from '@/features/notify/notify';
 import { ProviderLogo } from './ProviderLogo';
@@ -39,6 +40,12 @@ export function SignInPanel(props: SignInPanelProps) {
   const [pending, startTransition] = useTransition();
   const codeRef = useRef<HTMLInputElement>(null);
   const ids = { email: useId(), code: useId(), msg: useId() };
+  // Opened from the home-screen app: the app needs an account (AuthProvider).
+  const inApp = useSyncExternalStore(
+    () => () => undefined,
+    isStandalone,
+    () => false,
+  );
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -120,11 +127,13 @@ export function SignInPanel(props: SignInPanelProps) {
     <div className="border-line bg-surface rounded-(--radius-lg) border p-6 sm:p-8">
       <p className="eyebrow text-accent">CulinaGlobe account</p>
       <h1 className="display-italic mt-2 text-[2rem] leading-tight">
-        {step === 'start' ? 'Sign in or join' : 'Check your email'}
+        {step !== 'start' ? 'Check your email' : inApp ? 'Welcome to the app' : 'Sign in or join'}
       </h1>
       <p className="text-text-muted mt-2 text-[15px] leading-relaxed">
         {step === 'start'
-          ? 'One step, no password. New here? This creates your account.'
+          ? inApp
+            ? 'Sign in or create a free account to use the CulinaGlobe app. Your saved recipes, shopping list and kitchen go with you. One step, no password.'
+            : 'One step, no password. New here? This creates your account.'
           : `We sent a sign-in email to ${email}. Type the code from it below, or just tap the link in it on this device.`}
       </p>
 

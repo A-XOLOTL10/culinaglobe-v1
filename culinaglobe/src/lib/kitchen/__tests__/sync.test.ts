@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { chooseList, mergeSaved, savedDiff } from '../sync';
-import { shouldNudge, NUDGE_SNOOZE_MS, type NudgeInput } from '../../auth/gate';
+import {
+  appPageNeedsAccount,
+  shouldNudge,
+  NUDGE_SNOOZE_MS,
+  type NudgeInput,
+} from '../../auth/gate';
 import type { GuestShoppingItem } from '@/lib/data/guest/schema';
 
 const item = (id: string): GuestShoppingItem => ({
@@ -38,37 +43,46 @@ describe('kitchen sync at sign-in', () => {
 });
 
 describe('sign-up suggestion', () => {
+  const now = 1_800_000_000_000;
   const base: NudgeInput = {
     signedOut: true,
     pathname: '/recipes',
-    consentAnswered: true,
     shownThisVisit: false,
     snoozedAt: null,
-    pagesThisVisit: 2,
-    msOnSite: 0,
-    now: 1_800_000_000_000,
+    firstScrollAt: now - 10_000,
+    now,
   };
 
-  it('appears after two pages or 40 seconds', () => {
+  it('appears 10 seconds after the visitor starts scrolling', () => {
     expect(shouldNudge(base)).toBe(true);
-    expect(shouldNudge({ ...base, pagesThisVisit: 1 })).toBe(false);
-    expect(shouldNudge({ ...base, pagesThisVisit: 1, msOnSite: 40_000 })).toBe(true);
+    expect(shouldNudge({ ...base, firstScrollAt: now - 9_000 })).toBe(false);
+    expect(shouldNudge({ ...base, firstScrollAt: null })).toBe(false); // never scrolled
   });
 
-  it('never appears for signed-in users, twice in a visit, or over the cookie question', () => {
+  it('never appears for signed-in users or twice in a visit', () => {
     expect(shouldNudge({ ...base, signedOut: false })).toBe(false);
     expect(shouldNudge({ ...base, shownThisVisit: true })).toBe(false);
-    expect(shouldNudge({ ...base, consentAnswered: false })).toBe(false);
   });
 
-  it('stays quiet on sign-in, legal and account pages', () => {
-    for (const p of ['/sign-in', '/privacy', '/terms', '/welcome', '/account']) {
+  it('stays quiet on sign-in, legal, account and staff pages', () => {
+    for (const p of ['/sign-in', '/privacy', '/terms', '/welcome', '/account', '/admin/videos']) {
       expect(shouldNudge({ ...base, pathname: p })).toBe(false);
     }
   });
 
-  it('"Not now" snoozes it for a week', () => {
-    expect(shouldNudge({ ...base, snoozedAt: base.now - 1000 })).toBe(false);
-    expect(shouldNudge({ ...base, snoozedAt: base.now - NUDGE_SNOOZE_MS - 1 })).toBe(true);
+  it('"Not now" hides it until the next day', () => {
+    expect(shouldNudge({ ...base, snoozedAt: now - 1000 })).toBe(false);
+    expect(shouldNudge({ ...base, snoozedAt: now - NUDGE_SNOOZE_MS - 1 })).toBe(true);
+  });
+});
+
+describe('the installed app needs an account', () => {
+  it('locks every page except sign-in, legal and offline', () => {
+    for (const p of ['/', '/recipes/egusi-soup', '/saved', '/search']) {
+      expect(appPageNeedsAccount(p)).toBe(true);
+    }
+    for (const p of ['/sign-in', '/auth/callback', '/welcome', '/privacy', '/terms', '/offline']) {
+      expect(appPageNeedsAccount(p)).toBe(false);
+    }
   });
 });

@@ -54,11 +54,14 @@ describe('cleanPath', () => {
 
 describe('event types match the database', () => {
   it('every type the app can send is allowed by the SQL check constraint', () => {
+    // The newest migration that (re)defines the constraint is the one in force.
     const sql = readFileSync(
-      join(process.cwd(), 'supabase/migrations/20261202000000_accounts_and_activity.sql'),
+      join(process.cwd(), 'supabase/migrations/20261210000000_app_usage.sql'),
       'utf8',
     );
-    const block = sql.slice(sql.indexOf('event_type text not null check'));
+    const start = sql.indexOf('activity_events_event_type_check check');
+    expect(start).toBeGreaterThan(-1);
+    const block = sql.slice(start, sql.indexOf(';', start));
     for (const type of ACTIVITY_EVENT_TYPES) expect(block).toContain(`'${type}'`);
   });
 });

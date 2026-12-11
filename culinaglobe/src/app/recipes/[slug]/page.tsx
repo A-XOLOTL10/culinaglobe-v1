@@ -49,7 +49,11 @@ export default async function RecipePage(props: PageProps<'/recipes/[slug]'>) {
       <script
         type="application/ld+json"
 
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(recipeJsonLd(recipe)) }}
+        // "<" is escaped so a title containing "</script>" cannot end the tag
+        // early and inject HTML (Next.js JSON-LD guide).
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(recipeJsonLd(recipe)).replace(/</g, '\\u003c'),
+        }}
       />
       <RecipeView
         recipe={recipe}
