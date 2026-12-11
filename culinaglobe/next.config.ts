@@ -10,7 +10,8 @@ const isDev = process.env.NODE_ENV === 'development';
  * frame-src is the important line: the ONLY iframes the browser will load are
  * the two video providers lib/media/video can produce, plus Google's sign-in
  * prompt. connect-src allows this project's Supabase (auth + database) and
- * nothing else external; Google's sign-in script is the only outside script.
+ * nothing else external. Outside scripts: Google's sign-in and Cloudflare's
+ * Turnstile bot check — nothing else can run.
  */
 const supabaseOrigin = (() => {
   try {
@@ -20,15 +21,17 @@ const supabaseOrigin = (() => {
   }
 })();
 const GOOGLE_GSI = 'https://accounts.google.com/gsi/';
+// Cloudflare Turnstile, the bot check on sign-in (only used when its key is set).
+const TURNSTILE = 'https://challenges.cloudflare.com';
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' ${GOOGLE_GSI}client${isDev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' ${GOOGLE_GSI}client ${TURNSTILE}${isDev ? " 'unsafe-eval'" : ''}`,
   `style-src 'self' 'unsafe-inline' ${GOOGLE_GSI}style`,
   "img-src 'self' blob: data: https:",
   "font-src 'self'",
   `connect-src 'self' ${supabaseOrigin} ${GOOGLE_GSI}${isDev ? ' ws: wss:' : ''}`,
-  'frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://accounts.google.com',
+  `frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://accounts.google.com ${TURNSTILE}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -50,7 +53,19 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      {
+        // The service worker must always be re-checked, or an old version
+        // could keep serving old pages after a release (Next.js PWA guide).
+        source: '/sw.js',
+        headers: [
+          { key: 'Content-Type', value: 'application/javascript; charset=utf-8' },
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Content-Security-Policy', value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
   },
   async redirects() {
     // Legal pages moved from /legal/<slug> to /<slug>. Permanent, so search

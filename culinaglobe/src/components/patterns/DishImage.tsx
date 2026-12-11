@@ -12,8 +12,8 @@ export interface DishImageProps {
   priority?: boolean;
   /** Width the image takes on screen, so phones download a small copy. */
   sizes?: string;
-  /** Shows a small "AI illustration" label — honest about what it is. */
-  illustration?: boolean;
+  /** Small caption in the corner: "AI illustration", or a credit such as "Photo: TheMealDB". */
+  caption?: string;
 }
 
 const ASPECT: Record<NonNullable<DishImageProps['aspect']>, string> = {
@@ -38,7 +38,7 @@ export function DishImage({
   className,
   priority = false,
   sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
-  illustration = false,
+  caption,
 }: DishImageProps) {
   const initial = title.trim().charAt(0).toUpperCase();
   // Deterministic per-dish variation so no two plates look identical.
@@ -48,9 +48,9 @@ export function DishImage({
   const shiftY = 25 + ((seed >> 4) % 40);
 
   if (src) {
-    const label = illustration ? (
+    const label = caption ? (
       <span className="absolute right-2 bottom-2 rounded-full bg-black/60 px-2 py-0.5 text-[10.5px] text-white/85 backdrop-blur-sm">
-        AI illustration
+        {caption}
       </span>
     ) : null;
     // Our own images (/images/dishes/…) go through Next's optimiser: right

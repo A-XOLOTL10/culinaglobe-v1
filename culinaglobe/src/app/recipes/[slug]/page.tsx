@@ -7,6 +7,10 @@ import { recipeJsonLd } from '@/features/catalog/lib/recipeJsonLd';
 
 export const revalidate = 3600;
 
+// Every slug is known at build time (generateStaticParams). Any other slug is
+// a real 404 from the router, before the page renders or streams.
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const result = await getRepositories().recipes.listSlugs();
   return result.ok ? result.value.map((slug) => ({ slug })) : [];
@@ -45,7 +49,11 @@ export default async function RecipePage(props: PageProps<'/recipes/[slug]'>) {
       <script
         type="application/ld+json"
 
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(recipeJsonLd(recipe)) }}
+        // "<" is escaped so a title containing "</script>" cannot end the tag
+        // early and inject HTML (Next.js JSON-LD guide).
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(recipeJsonLd(recipe)).replace(/</g, '\\u003c'),
+        }}
       />
       <RecipeView
         recipe={recipe}

@@ -8,12 +8,14 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from 'react';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { createStore, get, set, type UseStore } from 'idb-keyval';
-import { shouldNudge, type LockedFeature } from '@/lib/auth/gate';
-import { useConsent } from '@/features/consent/consentClient';
+import { appPageNeedsAccount, shouldNudge, type LockedFeature } from '@/lib/auth/gate';
+import { isStandalone } from '@/features/pwa/installStore';
 import { authConfigured } from './config';
 import { getBrowserSupabase } from './supabaseBrowser';
 import { SignUpDialog } from './components/SignUpDialog';
@@ -33,6 +35,8 @@ interface AuthValue {
    */
   requireAccount: (feature: LockedFeature) => boolean;
   openSignUp: (feature?: LockedFeature) => void;
+  /** The sign-up dialog is open (other pop-ups wait). */
+  signUpOpen: boolean;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -42,7 +46,7 @@ const SNOOZE_KEY = 'signup-snoozed-at';
 let prefs: UseStore | null = null;
 const prefsStore = () => (prefs ??= createStore('culinaglobe-prefs', 'prefs'));
 const SHOWN_KEY = 'cg-signup-shown';
-const PAGES_KEY = 'cg-pages-this-visit';
+const FIRST_SCROLL_KEY = 'cg-first-scroll-at';
 
 /**
  * Who is signed in, for the whole site — read in the browser so pages stay
@@ -51,7 +55,6 @@ const PAGES_KEY = 'cg-pages-this-visit';
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const consent = useConsent();
   const [state, setState] = useState<{
     status: AuthStatus;
     userId: string | null;
@@ -62,7 +65,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     open: false,
     feature: null,
   });
-  const startedAt = useRef<number>(0);
 
   // Session + profile, kept current as people sign in and out (in any tab).
   useEffect(() => {
@@ -126,23 +128,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
   }, []);
 
-  // The gentle suggestion: once per visit, after a little browsing.
+  // The sign-up suggestion: once per visit, 10 seconds after the visitor
+  // starts scrolling (the first scroll is remembered across pages of the visit).
   useEffect(() => {
     if (!authConfigured || state.status !== 'signed-out') return;
-    startedAt.current ||= Date.now();
-    const pages = Number(sessionStorage.getItem(PAGES_KEY) ?? '0') + 1;
-    sessionStorage.setItem(PAGES_KEY, String(pages));
+    const firstScrollAt = () => {
+      const v = Number(sessionStorage.getItem(FIRST_SCROLL_KEY));
+      return Number.isFinite(v) && v > 0 ? v : null;
+    };
+    const onScroll = () => {
+      if (firstScrollAt() === null) sessionStorage.setItem(FIRST_SCROLL_KEY, String(Date.now()));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('wheel', onScroll, { passive: true });
+    window.addEventListener('touchmove', onScroll, { passive: true });
 
     const check = () => {
       if (snoozedAt.current === undefined) return; // still reading the snooze
       const due = shouldNudge({
         signedOut: true,
         pathname,
-        consentAnswered: consent === 'all' || consent === 'essential',
         shownThisVisit: sessionStorage.getItem(SHOWN_KEY) === '1',
         snoozedAt: snoozedAt.current,
-        pagesThisVisit: Number(sessionStorage.getItem(PAGES_KEY) ?? '0'),
-        msOnSite: Date.now() - startedAt.current,
+        firstScrollAt: firstScrollAt(),
         now: Date.now(),
       });
       if (due) {
@@ -151,12 +159,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
     check();
-    const timer = setInterval(check, 5_000);
-    return () => clearInterval(timer);
-  }, [pathname, consent, state.status, openSignUp]);
+    const timer = setInterval(check, 1_000);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('wheel', onScroll);
+      window.removeEventListener('touchmove', onScroll);
+    };
+  }, [pathname, state.status, openSignUp]);
 
   const closeDialog = useCallback((snooze: boolean) => {
-    // "Not now" on the unprompted suggestion snoozes it for a week; closing
+    // "Not now" on the unprompted suggestion snoozes it for a day; closing
     // the dialog a locked feature opened does not.
     if (snooze) {
       const now = Date.now();
@@ -167,13 +180,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthValue>(
-    () => ({ ...state, requireAccount, openSignUp }),
-    [state, requireAccount, openSignUp],
+    () => ({ ...state, requireAccount, openSignUp, signUpOpen: dialog.open }),
+    [state, requireAccount, openSignUp, dialog.open],
   );
+
+  // The installed app (opened from the home screen) needs an account: every
+  // page except sign-in, legal and offline sends signed-out people to sign in,
+  // so every app user is a known account. The website itself stays open.
+  const standalone = useSyncExternalStore(subscribeDisplayMode, isStandalone, () => false);
+  const appLocked =
+    authConfigured && standalone && state.status !== 'signed-in' && appPageNeedsAccount(pathname);
+  useEffect(() => {
+    if (appLocked && state.status === 'signed-out') {
+      router.replace(`/sign-in?next=${encodeURIComponent(pathname)}`);
+    }
+  }, [appLocked, state.status, pathname, router]);
 
   return (
     <AuthContext.Provider value={value}>
       {children}
+      {appLocked ? <AppSignInCover /> : null}
       {dialog.open ? (
         <SignUpDialog
           feature={dialog.feature}
@@ -182,6 +208,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         />
       ) : null}
     </AuthContext.Provider>
+  );
+}
+
+function subscribeDisplayMode(onChange: () => void) {
+  const query = window.matchMedia('(display-mode: standalone)');
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+/**
+ * Covers the page in the installed app while we check who is signed in, and
+ * until the move to the sign-in page — so app pages never flash for someone
+ * who is not signed in.
+ */
+function AppSignInCover() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="bg-bg fixed inset-0 z-(--z-modal) grid place-items-center px-6 text-center"
+    >
+      <div>
+        <Image
+          src="/icons/icon-192.png"
+          alt=""
+          width={72}
+          height={72}
+          loading="eager"
+          className="mx-auto h-18 w-18 rounded-(--radius-md) shadow-[0_0_40px_-8px_var(--color-accent)]"
+        />
+        <p className="display-italic mt-5 text-[1.6rem] leading-tight">CulinaGlobe</p>
+        <p className="text-text-muted mt-2 text-[14px]">Opening sign-in…</p>
+      </div>
+    </div>
   );
 }
 

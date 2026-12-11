@@ -20,6 +20,7 @@
  */
 import { createClient } from '@supabase/supabase-js';
 import { getRepositories } from '../src/lib/data/local/repositories';
+import { SEED_DISHES } from '../src/content/seed-dishes';
 import {
   SearchResponseSchema,
   VideosResponseSchema,
@@ -160,11 +161,17 @@ async function find() {
     const recipe = await repos.recipes.getBySlug(slug);
     if (!recipe.ok) continue;
 
+    // Search by the short, common name ("Beef Suya"), which is what video
+    // titles use; the full recipe title ("Beef Suya Skewers with Yaji") also counts.
+    const shortName = SEED_DISHES.find((d) => d.slug === slug)?.name;
+    const otherNames = [recipe.value.title, recipe.value.subtitle].filter(
+      (n): n is string => !!n && n !== shortName,
+    );
     const dish: DishForSearch = {
       slug,
-      title: recipe.value.title,
+      title: shortName ?? recipe.value.title,
       cuisineName: recipe.value.cuisine.name,
-      ...(recipe.value.subtitle ? { otherNames: [recipe.value.subtitle] } : {}),
+      ...(otherNames.length ? { otherNames } : {}),
     };
     const q = searchQueryFor(dish);
     const search = SearchResponseSchema.parse(

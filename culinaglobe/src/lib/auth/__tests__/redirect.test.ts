@@ -37,7 +37,9 @@ describe('needsSignIn', () => {
     expect(needsSignIn('/account')).toBe(true);
     expect(needsSignIn('/account/settings')).toBe(true);
     expect(needsSignIn('/welcome')).toBe(true);
+    expect(needsSignIn('/admin/videos')).toBe(true);
     expect(needsSignIn('/accounts-guide')).toBe(false);
+    expect(needsSignIn('/administer')).toBe(false);
     expect(needsSignIn('/recipes')).toBe(false);
     expect(needsSignIn('/')).toBe(false);
   });

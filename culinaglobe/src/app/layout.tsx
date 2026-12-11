@@ -1,4 +1,6 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { ServiceWorkerRegister } from '@/features/pwa/ServiceWorkerRegister';
+import { InstallSheet } from '@/features/pwa/InstallSheet';
 import { SITE } from '@/config/site';
 import { AppHeader } from '@/features/shell/AppHeader';
 import { AppFooter } from '@/features/shell/AppFooter';
@@ -28,7 +30,15 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `${SITE.name} — ${SITE.tagline}`, template: `%s · ${SITE.name}` },
   description: SITE.description,
+  applicationName: SITE.name,
   openGraph: { title: SITE.name, description: SITE.description, type: 'website', url: SITE.url },
+  // iPhone/iPad home-screen app: full screen, dark status bar, short title.
+  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: 'black-translucent' },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#0a0a0a',
+  colorScheme: 'dark',
 };
 
 export default async function RootLayout({
@@ -70,6 +80,8 @@ export default async function RootLayout({
             <ActivityTracker />
             <GoogleOneTap />
             <KitchenSync />
+            <ServiceWorkerRegister />
+            <InstallSheet />
           </KitchenProvider>
         </AuthProvider>
       </body>

@@ -228,8 +228,8 @@ export interface RecipeSummary {
   servingsNoun: string;
   heroImageUrl?: string;
   heroImageAlt?: string;
-  /** True when the image is an AI-generated illustration, not a photo of the dish. */
-  heroImageIsIllustration?: boolean;
+  /** Small caption on the image: "AI illustration", or a credit such as "Photo: TheMealDB". */
+  heroImageCaption?: string;
   /** Present only where a recipe genuinely has a video. No pipeline in V1 (ADR-021). */
   videoUrl?: string;
   nutrition: Nutrition | null;

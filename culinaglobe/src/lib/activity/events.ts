@@ -6,8 +6,8 @@ import { MAX_SLUG_LENGTH, SLUG_PATTERN } from '@/lib/security/slug';
  *
  * One schema, three uses — the browser builds it, the API route validates it,
  * and the OpenAPI document (Swagger) describes it. Keep it in step with the
- * `event_type` check constraint in
- * supabase/migrations/20261202000000_accounts_and_activity.sql.
+ * `event_type` check constraint, last redefined in
+ * supabase/migrations/20261210000000_app_usage.sql.
  *
  * Deliberately absent: anything about health, allergies or diet. That stays
  * on the device.
@@ -28,6 +28,9 @@ export const ACTIVITY_EVENT_TYPES = [
   'ad_impression',
   'ad_click',
   'ad_dismiss',
+  // The installed app (PWA): installed from this browser / opened from the home screen.
+  'app_installed',
+  'app_opened',
 ] as const;
 
 export type ActivityEventType = (typeof ACTIVITY_EVENT_TYPES)[number];

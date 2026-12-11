@@ -17,7 +17,7 @@ export function safeNextPath(next: string | null | undefined, fallback = '/'): s
 }
 
 /** Pages that need a signed-in user. The proxy sends others to /sign-in. */
-export const SIGNED_IN_ONLY = ['/account', '/welcome'] as const;
+export const SIGNED_IN_ONLY = ['/account', '/welcome', '/admin'] as const;
 
 export function needsSignIn(pathname: string): boolean {
   return SIGNED_IN_ONLY.some((p) => pathname === p || pathname.startsWith(`${p}/`));

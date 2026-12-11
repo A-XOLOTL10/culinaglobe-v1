@@ -1,4 +1,5 @@
-export default function Loading() {
+/** Skeleton shown while a recipe grid page (recipes, search, a kitchen) loads. */
+export function GridSkeleton() {
   return (
     <div className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 sm:py-10" aria-busy="true">
       <span className="sr-only">Loading…</span>
